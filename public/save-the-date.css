@@ -1,0 +1,15 @@
+/* The invitation is the focus until wedding details are ready. */
+.edition{font:12px Georgia,serif;letter-spacing:3px;color:#c9b090}
+.save-the-date .hero{margin-top:32px;min-height:850px}
+.save-the-date .invitation{padding-top:90px;padding-bottom:85px}
+.save-the-date .invitation .eyebrow{font-size:14px;letter-spacing:3px}
+.save-the-date .date span{font-size:14px}
+.save-the-date .location{font-size:13px;letter-spacing:1px;margin-bottom:12px}
+.invitation-follow{font:italic 18px/1.5 'Cormorant Garamond',Georgia,serif;color:#cfbaa5;margin:4px 0 22px}
+.save-the-date .button{font-size:14px;padding:14px 22px}
+.save-the-date .letter{padding-block:85px}
+.save-the-date .letter p:not(.eyebrow):not(.signature){font-size:18px}
+.save-the-date .countdown-digits small{font-size:12px;letter-spacing:1.3px}
+.save-the-date .countdown-note{font-size:14px}
+.save-the-date .languages{font-size:14px}
+@media(max-width:600px){.save-the-date .hero{min-height:0}.save-the-date .invitation{min-height:820px;padding-inline:48px}.save-the-date .location{font-size:12px;letter-spacing:0}.save-the-date .date{gap:12px}.save-the-date .date span{min-width:65px;font-size:12px}.save-the-date .countdown-digits small{font-size:10px;letter-spacing:.4px}.edition{font-size:11px;letter-spacing:1.5px}}

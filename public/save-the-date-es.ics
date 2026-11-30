@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Kathya and Brandon//Wedding//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:kathya-brandon-20271024@wedding.local
+DTSTAMP:20261014T120000Z
+DTSTART;VALUE=DATE:20271024
+DTEND;VALUE=DATE:20271025
+SUMMARY:Kathya y Brandon — Nuestra boda
+LOCATION:Seminario 12\, Centro Histórico\, Ciudad de México
+DESCRIPTION:Reserva la fecha. Horarios por confirmar. La invitación forma
+ l llegará más adelante.
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

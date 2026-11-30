@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Kathya and Brandon//Wedding//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:kathya-brandon-20271024@wedding.local
+DTSTAMP:20261014T120000Z
+DTSTART;VALUE=DATE:20271024
+DTEND;VALUE=DATE:20271025
+SUMMARY:Kathya & Brandon — Wedding
+LOCATION:Seminario 12\, Centro Histórico\, Ciudad de México
+DESCRIPTION:Save the date. Ceremony and reception times to come. Formal in
+ vitation to follow.
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 640 800">
+  <defs>
+    <!-- Sparse, engraved botanical sprigs inspired by antique book endpapers. -->
+    <g id="sprig" fill="none" stroke="#b8a17a" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 260C48 210 6 155 44 110S75 38 55 0" stroke-width="1.2"/>
+      <g stroke-width=".9" fill="#9b9363" fill-opacity=".22">
+        <path d="M20 230C-16 223-25 200-23 184C4 186 23 205 20 230Z"/>
+        <path d="M24 201C57 197 77 174 75 151C46 155 28 171 24 201Z"/>
+        <path d="M23 172C-3 168-21 147-18 126C7 130 23 145 23 172Z"/>
+        <path d="M33 130C66 135 91 113 96 91C65 88 42 108 33 130Z"/>
+        <path d="M48 103C17 96 5 74 8 54C35 61 50 79 48 103Z"/>
+        <path d="M61 69C89 66 102 44 102 26C78 32 63 47 61 69Z"/>
+        <path d="M64 39C43 32 33 16 35 2C56 8 65 21 64 39Z"/>
+      </g>
+      <g stroke-width=".65">
+        <path d="M20 230-18 190M24 201 69 158M23 172-13 132M33 130 89 97M48 103 13 60M61 69 97 32M64 39 39 7"/>
+        <path d="M18 221-3 214M31 190 52 179M18 160 0 148M47 118 69 111M40 90 24 76M72 56 87 44"/>
+      </g>
+      <path d="M27 155C61 152 85 151 107 132M24 211C-9 200-38 192-51 166M55 89C89 93 116 76 124 57" stroke-width=".8"/>
+      <g id="flower" transform="translate(110 128)" stroke-width=".9">
+        <path d="M0-3C-16-10-12-23-4-17C-2-33 10-31 8-16C21-24 29-13 15-5C32-2 27 10 13 6C18 22 4 25 1 10C-8 22-19 15-10 4C-26 4-25-10-10-7Z"/>
+        <path d="M-3-4C3-12 12-8 11 0S1 12-4 5S-2-5 4-3"/>
+        <circle r="2" cx="4" cy="1"/>
+      </g>
+      <path d="M-51 166C-67 166-65 151-57 154C-54 141-44 146-47 156C-35 154-38 167-51 166ZM124 57C113 48 120 38 126 44C136 36 141 46 132 51C141 60 130 66 124 57Z" stroke-width=".8"/>
+      <path d="M-54 171-8 253M128 64C119 95 106 106 101 111" stroke-width=".5" stroke-dasharray="1 6"/>
+    </g>
+  </defs>
+  <g opacity=".12">
+    <use href="#sprig" transform="translate(114 85) rotate(-24)"/>
+    <use href="#sprig" transform="translate(471 462) rotate(155)"/>
+    <use href="#sprig" transform="translate(118 529) rotate(12) scale(.7)"/>
+    <use href="#sprig" transform="translate(490 723) rotate(-32) scale(.65)"/>
+  </g>
+</svg>
