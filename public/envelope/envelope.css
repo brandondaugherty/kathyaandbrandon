@@ -3,14 +3,6 @@
 .letter-card{position:absolute;z-index:2;left:6%;top:5%;width:88%;height:90%;background:#e6dac6 url('/assets/grain.svg');padding:13px;box-shadow:0 4px 16px #0003;color:#4d2c1c;transition:transform 1.2s ease 1.85s,height 1.2s ease,width 1.2s ease,left 1.2s ease;overflow:hidden}.card-inner{height:100%;border:1px solid #a5703899;outline:1px solid #a5703840;outline-offset:-6px;text-align:center;padding:22px 20px}.save{font:italic clamp(20px,3vw,27px) 'Cormorant Garamond',Georgia,serif;margin:0 0 10px}h2{font:400 clamp(28px,4vw,43px)/1.1 'Pirata One',Georgia,serif;color:#51060f;margin:8px 0;outline:none}h2 span{font:italic .7em Georgia,serif}.flower{font:26px Georgia,serif;color:#645828;margin:10px}.date{font:clamp(17px,2.6vw,24px) 'Cormorant Garamond',Georgia,serif;margin:8px 0}.venue{font:16px/1.5 'Cormorant Garamond',Georgia,serif;margin:6px 0}.letter-details{display:none;font:16px/1.7 'Cormorant Garamond',Georgia,serif;max-width:340px;margin:22px auto 0}.signature{font-style:italic;font-size:21px}#calendar{display:inline-block;padding:12px 20px;border:1px solid #8e6340;color:#51060f;font:14px Georgia,serif;text-decoration:none}.countdown{font:13px/1.5 Georgia,serif;color:#645828;margin-top:24px}.actions{display:flex;align-items:center;flex-direction:column;gap:14px;margin:30px auto 28px}.actions button,#replay{font:14px Georgia,serif;color:#e1d3c5;background:#2e2119;border:1px solid #a98c61;padding:14px 26px;min-height:44px}#skip{border:0;background:none;font:12px Arial,sans-serif;text-decoration:underline;text-underline-offset:4px}#replay{display:block;margin:24px auto 40px}#replay[hidden]{display:none}
 .opening .seal{opacity:0;transform:translate(-40%,-100%) rotate(12deg) scale(1.1)}.opening .flap{transform:rotateX(180deg);z-index:1}.opening .letter-card{transform:translateY(-62%)}.opening .opening-copy{opacity:0;transform:translateY(-20px)}.opening .actions{visibility:hidden}
 .dropping .pocket,.dropping .envelope-back{transform:translateY(110vh) rotate(5deg);transition:transform 1.4s cubic-bezier(.5,0,.8,.5)}.dropping .flap{transform:translateY(110vh) rotateX(180deg) rotateZ(-5deg);transition:transform 1.4s cubic-bezier(.5,0,.8,.5)}.dropping .seal{display:none}
-.opened .shell{display:none}.opened .opening-copy{display:none}.opened .actions{display:none}.opened .stage{height:700px;margin-top:24px}.opened .letter-card{left:0;top:0;width:100%;height:100%;transform:none;transition:transform 1.2s ease,height 1.2s ease,width 1.2s ease,left 1.2s ease}.opened .card-inner{padding:40px 30px}.opened h2{font-size:56px}.opened h2 span{display:block;margin:10px}.opened .letter-details{display:block}.opened .date{font-size:27px}.opened .venue{font-size:22px}
-@media(max-width:600px){header{padding:14px}.opening-copy{height:170px}.stage{margin-top:25px}.card-inner{padding:12px 9px}.save{font-size:18px;margin:0 0 6px}h2{font-size:25px}.flower{font-size:19px;margin:4px}.date{font-size:17px}.venue{font-size:14px;margin:4px}.opened .stage{height:735px}.opened .card-inner{padding:30px 20px}.opened h2{font-size:47px}.opened .letter-details{font-size:18px}.opened .date{font-size:25px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
-/* Let translated copy grow naturally; settle the same card without a layout jump. */
-.opened .stage{height:auto;transition:none}
-.opened .letter-card{position:relative;min-height:700px;height:auto;transition:none;transform-origin:top left;overflow:visible}
-.opened .card-inner{height:auto;min-height:670px}
-@media(max-width:600px){.opened .stage{height:auto}.opened .letter-card{min-height:735px}.opened .card-inner{min-height:705px}}
 /* The wax seal is the accessible invitation button. */
 button.seal{padding:0;border:0;background:transparent;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:50%}
 button.seal img{pointer-events:none}
@@ -18,3 +10,46 @@ button.seal:focus-visible{outline:2px solid #e8d3a9;outline-offset:7px}
 button.seal:hover{filter:drop-shadow(2px 8px 5px #0009) brightness(1.08)}
 button.seal:disabled{pointer-events:none}
 #seal-hint{font:12px/1.7 Georgia,serif;text-align:center;color:#baa58a;margin:0 16px;max-width:340px}
+
+
+/* One portrait letter throughout: the envelope masks it, never reflows it. */
+main{position:relative}
+.stage{--envelope-height:calc(min(550px,86vw)*.65);--envelope-offset:210px;height:auto;margin:24px auto 0;transition:none}
+.opening-copy{position:absolute;top:-6px;left:0;width:100%;margin:0}
+.shell{top:var(--envelope-offset);bottom:auto;height:var(--envelope-height)}
+.seal{top:calc(var(--envelope-offset) + var(--envelope-height)*.65);height:auto}
+.letter-card{position:relative;left:0;top:0;width:calc(100% - 24px);margin:0 12px;height:auto;min-height:700px;overflow:visible;
+ transform:translateY(calc(var(--envelope-offset) + 12px));
+ clip-path:inset(0 0 calc(100% - var(--envelope-height) + 24px));
+ transition:none;
+}
+.card-inner{height:auto;min-height:670px;padding:40px 30px}
+.save{font-size:27px}
+h2{font-size:56px}
+h2 span{display:block;margin:10px}
+.flower{font-size:26px;margin:10px}
+.date{font-size:27px}
+.venue{font-size:22px;margin:6px 0}
+.letter-details{display:block}
+.opening .letter-card{transform:none;clip-path:inset(0 0 calc(100% - var(--envelope-height) - var(--envelope-offset) + 12px));transition:transform 1.2s cubic-bezier(.22,.61,.36,1) 1.85s,clip-path 1.2s cubic-bezier(.22,.61,.36,1) 1.85s}
+.dropping .letter-card{transition:clip-path 1.4s cubic-bezier(.5,0,.8,.5)}
+.opened .letter-card{transform:none}
+.dropping .letter-card,.opened .letter-card{clip-path:inset(0)}
+.letter-details #calendar,.countdown{opacity:0;transition:opacity .6s ease}
+.opened .letter-details #calendar,.opened .countdown{opacity:1}
+.actions{position:absolute;top:calc(210px + min(550px,86vw)*.65 + 30px);left:0;right:0;margin:0}
+body:not(.opened){overflow-x:hidden}
+main{overflow:clip}
+.opened .shell,.opened .opening-copy,.opened .actions{display:none}
+@media(max-width:600px){
+ header{padding:14px}
+ .stage{--envelope-offset:200px}
+ .actions{top:calc(200px + min(550px,86vw)*.65 + 30px)}
+ .letter-card{min-height:735px}
+ .card-inner{min-height:705px;padding:30px 20px}
+ h2{font-size:47px}
+ .save{font-size:24px}
+ .date{font-size:25px}
+ .letter-details{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
