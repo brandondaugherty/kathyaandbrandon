@@ -1,0 +1,26 @@
+.draft-banner{max-width:680px;margin:0 auto 18px;padding:12px 18px;border:1px solid #bca88c66;background:#291b20e8;color:#e1d3c5;text-align:center;font:14px/1.5 Georgia,serif}
+.stage{margin-bottom:50px}
+.letter-details{max-width:none}.letter-details>#welcome{max-width:340px;margin:22px auto}.signature{margin:24px 0}
+.household-section{margin:38px 0 0;padding:32px 0 12px;border-top:1px solid #a5703877;text-align:left}
+.form-intro{text-align:center}.form-kicker{font:10px/1.6 Arial,sans-serif;letter-spacing:1.8px;color:#75603b}
+.form-intro h3{font:400 36px/1.15 'Pirata One',Georgia,serif;color:#51060f;margin:16px 0}
+.form-intro>p:not(.form-kicker){font:19px/1.5 'Cormorant Garamond',Georgia,serif;margin:12px auto;max-width:430px}
+.form-intro .form-note{font-size:17px!important;color:#715743}
+#household-form{margin-top:30px}
+.required-note,.field-hint,.preview-note{font:14px/1.6 Georgia,serif;color:#6a5140}
+fieldset{min-width:0;border:0;border-top:1px solid #a5703855;padding:22px 0 26px;margin:0}
+legend{font:400 27px/1.2 'Pirata One',Georgia,serif;color:#51060f;padding:0 14px 0 0}
+label{display:block;font:16px/1.4 Georgia,serif;margin:18px 0 8px}
+fieldset>label:first-of-type{margin-top:0}
+input,textarea{display:block;width:100%;min-height:48px;background:#fffaf3ba;border:1px solid #987f64;border-radius:3px;color:#40291e;padding:12px;font:16px/1.5 Georgia,serif}
+textarea{resize:vertical}input:focus,textarea:focus{outline:2px solid #733b3f;outline-offset:2px;background:#fffaf3}
+.field-hint{margin:0 0 10px}.field-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.submit-household{display:block;width:100%;padding:17px 12px;border:1px solid #51060f;border-radius:3px;background:#51060f;color:#fff2df;font:18px/1.4 Georgia,serif}
+.submit-household:hover{background:#6a1823}.preview-note{text-align:center;font-style:italic;margin:0 0 18px}
+.form-success{text-align:center;border:1px solid #8b8159;background:#f4ecda;padding:28px 20px;margin-top:24px}
+.form-success[hidden]{display:none}.form-success>span{color:#645828;font-size:30px}.form-success h3{font:32px 'Pirata One',Georgia,serif;color:#51060f;margin:10px}.form-success p{font:17px/1.6 Georgia,serif}
+#edit-details{border:1px solid #8e6340;background:transparent;color:#51060f;padding:12px;font:16px Georgia,serif}
+.countdown{border-top:1px solid #a5703855;padding-top:26px;margin-top:28px}
+@media(max-width:600px){.letter-card{padding:9px}.card-inner{padding:30px 16px}.form-intro h3{font-size:30px}.field-pair{grid-template-columns:1fr;gap:0}.draft-banner{margin:0 16px 18px;font-size:13px}.form-kicker{font-size:9px}.household-section{margin-top:32px}}
+
+body:not(.opened) .household-section{visibility:hidden}#form-error{color:#810d1b;font:16px/1.5 Georgia,serif}.submit-household:disabled{opacity:.65;cursor:wait}

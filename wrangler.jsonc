@@ -3,6 +3,21 @@
   "compatibility_date": "2026-11-30",
   "workers_dev": true,
   "assets": {
-    "directory": "./public"
-  }
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "main": "src/worker.js",
+  "vars": {
+    "ACCESS_ISSUER": "https://potofgreed.cloudflareaccess.com",
+    "ACCESS_AUD": "864358d8e8d1cf608b5c463e34233302f2596b2aac736e4aab866674df0ce654"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wedding-households",
+      "database_id": "01a462f6-3650-46f4-83ce-1dabc9f74cd5",
+      "migrations_dir": "migrations"
+    }
+  ]
 }
