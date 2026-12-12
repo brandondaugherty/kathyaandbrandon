@@ -3,6 +3,7 @@ const form=document.querySelector('#household-form'),success=document.querySelec
 const english=Object.fromEntries([...document.querySelectorAll('[data-copy]')].map(el=>[el.dataset.copy,el.textContent]));
 english.error='We couldn’t confirm your details were saved. Your entries are still here; please try sending again.';
 const spanish={
+share:'Compartir datos del hogar',
 error:'No pudimos confirmar que se guardaron los datos. Tus respuestas siguen aquí; intenta enviarlas de nuevo.',
 draft:'Borrador de diseño · Prueba el formulario con datos de ejemplo. No se guarda ni envía nada.',
 kicker:'UNA PEQUEÑA NOTA ANTES DEL GRAN DÍA',heading:'¿A dónde enviamos su invitación?',
