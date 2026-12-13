@@ -76,15 +76,80 @@ function updateCalendar(lang) {
     'Ver Seminario 12 en Google Maps' : 'View Seminario 12 on Google Maps');
   card.setAttribute('aria-label', t[lang].save);
 }
-function language(l){lang=l;document.documentElement.lang=l;for(const [id,value]of Object.entries(t[l])){const el=document.getElementById(id==='title'?'intro-title':id==='subtitle'?'intro-subtitle':id);if(el){if(id==='open')el.setAttribute('aria-label',value);else el.innerHTML=value;}}document.getElementById('seal-hint').textContent=l==='es'?'Toca para abrir':'Tap to open';updateCalendar(l);musicLabel();document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===l)));const days=Math.max(0,Math.ceil((Date.parse('2027-10-24T00:00:00-06:00')-Date.now())/86400000));document.getElementById('countdown').textContent=days?(l==='es'?`${days} días para celebrar juntos`:`${days} days until we celebrate together`):(l==='es'?'24 de octubre de 2027':'October 24, 2027');}
-function clear(){clearTimeout(autoTimer);autoTimer=null;timers.forEach(clearTimeout);timers=[];}function finish(){clear();body.className='opened';playSong();card.inert=false;open.disabled=false;replay.hidden=false;document.getElementById('names').focus({preventScroll:true});}function start(){if(body.classList.contains('opening')||body.classList.contains('opened'))return;clear();if(reduced.matches){finish();return;}if(!quiet && !song.readyState) song.load();
+const gallery = document.querySelector('.gallery');
+const portraits = [...gallery.querySelectorAll('.portrait')];
+const viewer = document.querySelector('#photo-viewer');
+const fullPhoto = viewer.querySelector('.full-photo');
+const dismiss = viewer.querySelector('.dismiss');
+const previous = viewer.querySelector('.previous');
+const next = viewer.querySelector('.next');
+const photoLabels = {
+  en: ['The lakeside proposal', 'Walking by the lake', 'A kiss at sunset', 'Dancing at sunset'],
+  es: ['La propuesta junto al lago', 'Paseo junto al lago', 'Un beso al atardecer', 'Baile al atardecer']
+};
+let currentPhoto = 0;
+
+function labelGallery() {
+  const es = lang === 'es';
+  portraits.forEach((button, i) => {
+    button.setAttribute('aria-label', (es ? 'Ampliar foto — ' : 'Enlarge photo — ') + photoLabels[lang][i]);
+  });
+  viewer.setAttribute('aria-label', es ? 'Fotos de Kathya y Brandon' : 'Photos of Kathya and Brandon');
+  dismiss.textContent = es ? 'Cerrar ×' : 'Close ×';
+  previous.setAttribute('aria-label', es ? 'Foto anterior' : 'Previous photo');
+  next.setAttribute('aria-label', es ? 'Foto siguiente' : 'Next photo');
+}
+
+function showPhoto(index) {
+  currentPhoto = (index + portraits.length) % portraits.length;
+  fullPhoto.src = portraits[currentPhoto].querySelector('img').src;
+  fullPhoto.alt = photoLabels[lang][currentPhoto];
+  viewer.querySelector('[aria-live]').textContent = (currentPhoto + 1) + ' / ' + portraits.length;
+  if (!viewer.open) viewer.showModal();
+}
+
+portraits.forEach((button, i) => button.addEventListener('click', () => showPhoto(i)));
+previous.addEventListener('click', () => showPhoto(currentPhoto - 1));
+next.addEventListener('click', () => showPhoto(currentPhoto + 1));
+dismiss.addEventListener('click', () => viewer.close());
+viewer.addEventListener('click', event => {
+  if (event.target === viewer) viewer.close();
+});
+viewer.addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft') showPhoto(currentPhoto - 1);
+  if (event.key === 'ArrowRight') showPhoto(currentPhoto + 1);
+});
+
+// On narrow screens the gallery is below the letter. Reveal it once per opening.
+const revealObserver = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+  if (entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= .1)) revealGallery();
+}, {threshold: .1});
+function revealGallery() {
+  if (revealObserver) revealObserver.disconnect();
+  gallery.classList.remove('waiting');
+}
+function prepareGallery() {
+  if (revealObserver && !reduced.matches && getComputedStyle(gallery).position !== 'fixed') {
+    gallery.classList.add('waiting');
+    revealObserver.observe(gallery);
+  }
+}
+gallery.addEventListener('focusin', revealGallery);
+reduced.addEventListener('change', () => { if (reduced.matches) revealGallery(); });
+
+function language(l){lang=l;labelGallery();document.documentElement.lang=l;for(const [id,value]of Object.entries(t[l])){const el=document.getElementById(id==='title'?'intro-title':id==='subtitle'?'intro-subtitle':id);if(el){if(id==='open')el.setAttribute('aria-label',value);else el.innerHTML=value;}}document.getElementById('seal-hint').textContent=l==='es'?'Toca para abrir':'Tap to open';updateCalendar(l);musicLabel();document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===l)));const days=Math.max(0,Math.ceil((Date.parse('2027-10-24T00:00:00-06:00')-Date.now())/86400000));document.getElementById('countdown').textContent=days?(l==='es'?`${days} días para celebrar juntos`:`${days} days until we celebrate together`):(l==='es'?'24 de octubre de 2027':'October 24, 2027');}
+function clear(){clearTimeout(autoTimer);autoTimer=null;timers.forEach(clearTimeout);timers=[];}function finish(){clear();body.className='opened';gallery.inert=false;playSong();card.inert=false;open.disabled=false;replay.hidden=false;document.getElementById('names').focus({preventScroll:true});}function start(){if(body.classList.contains('opening')||body.classList.contains('opened'))return;clear();if(reduced.matches){finish();return;}if(!quiet && !song.readyState) song.load();
 open.disabled=true;body.classList.add('opening');
+  body.dataset.gallery = 'animate';
   // Once the flap is open, start both slides in the same frame.
   timers.push(setTimeout(()=>{
     body.classList.add('dropping');
+    prepareGallery();
     timers.push(setTimeout(finish,1450));
   },1800));
-}function reset(){clear();body.className='';song.pause();musicLabel();card.inert=true;open.disabled=false;replay.hidden=true;open.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});armAutoOpen();}function armAutoOpen(){clearTimeout(autoTimer);if(!document.hidden&&!body.classList.contains('opening')&&!body.classList.contains('opened'))autoTimer=setTimeout(start,6000);}document.addEventListener('visibilitychange',()=>{clearTimeout(autoTimer);if(!document.hidden)armAutoOpen();});open.addEventListener('click',start);document.getElementById('seal-hint').addEventListener('click',start);document.getElementById('skip').addEventListener('click',finish);replay.addEventListener('click',reset);document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>language(b.dataset.lang)));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!body.classList.contains('opened'))finish();});reduced.addEventListener('change',()=>{if(reduced.matches&&body.classList.contains('opening'))finish();});
+}function reset(){clear();gallery.inert=true;revealGallery();delete body.dataset.gallery;body.className='';song.pause();song.currentTime=0;musicLabel();card.inert=true;open.disabled=false;replay.hidden=true;open.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});armAutoOpen();}function armAutoOpen(){clearTimeout(autoTimer);if(!document.hidden&&!body.classList.contains('opening')&&!body.classList.contains('opened'))autoTimer=setTimeout(start,6000);}document.addEventListener('visibilitychange',()=>{clearTimeout(autoTimer);if(!document.hidden)armAutoOpen();});open.addEventListener('click',start);document.getElementById('seal-hint').addEventListener('click',start);document.getElementById('skip').addEventListener('click',finish);replay.addEventListener('click',reset);
+ document.getElementById('header-replay').addEventListener('click',reset);
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>language(b.dataset.lang)));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!body.classList.contains('opened'))finish();});reduced.addEventListener('change',()=>{if(reduced.matches&&body.classList.contains('opening'))finish();});
 const household = document.querySelector('details.household');
 household?.addEventListener('toggle', () => {
   if (household.open && body.classList.contains('opened')) {

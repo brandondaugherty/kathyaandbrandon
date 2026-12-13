@@ -12,12 +12,14 @@ body {
 }
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -1;
-  background: #29080c url(art/wallpaper.webp) center / 960px auto repeat;
+  background: linear-gradient(#210d17a1,#1f0a159c), url(/assets/botanical-wallpaper.jpg) center / 100% 100% no-repeat;
 }
 header { display:flex; align-items:center; justify-content:space-between; padding:10px 4vw; font:12px Arial,sans-serif; letter-spacing:2px }
 button,summary,a { cursor:pointer; touch-action:manipulation }
 button { background:none; color:inherit; border:0; font:inherit; padding:12px; min-height:44px }
 header button { font-size:14px }
+#header-replay { font:inherit; letter-spacing:inherit; padding-inline:0; min-width:44px }
+#header-replay:hover { text-decoration:underline; text-underline-offset:4px }
 header button[aria-pressed=true],#skip { text-decoration:underline; text-underline-offset:5px }
 :focus-visible { outline:2px solid currentColor; outline-offset:4px }
 main { position:relative; overflow:clip; text-align:center }
@@ -132,7 +134,7 @@ summary:hover { background:#701425 }
   .date { font-size:25px }
   .venue { font-size:21px }
   .form-intro h3 { font-size:30px }
-  body::before { background-size:720px auto }
+  body::before { background-size:100% 100%, 195% 100% }
 }
 @media(prefers-reduced-motion:reduce){* { transition:none!important }}
 
@@ -152,9 +154,9 @@ summary:hover { background:#701425 }
 .form-success .signature { font:italic 20px var(--serif) }
 
 /* Keep the music control within reach while guests fill in the form. */
-.opened header {
+header {
   position:sticky; top:0; z-index:10;
-  background:#29080cf5;
+  background:#1e1016fa;
 }
 html { scroll-padding-top:64px }
 #music {
@@ -166,4 +168,158 @@ html { scroll-padding-top:64px }
 @media (max-width:360px) {
   header button { padding-inline:8px }
   #music { font-size:15px }
+}
+
+/* Gallery B. Each hanging chain and frame descends together. */
+.gallery {
+  display:none; pointer-events:none; overflow:hidden;
+  --frame:35%;
+  --link:clamp(4px, .45vw, 7px);
+}
+:is(.dropping,.opened) .gallery { display:block }
+.hanger {
+  position:absolute; top:0; width:var(--frame);
+  height:var(--level); container-type:inline-size; transform:translateX(-50%);
+  --tilt:-2deg; --delay:0s;
+}
+.hanger:nth-child(1) { left:33%; --level:28%; }
+.hanger:nth-child(2) { left:70%; --level:68%; --tilt:3deg; --delay:.42s }
+.hanger:nth-child(3) { left:30%; --level:29%; --tilt:-3deg; --delay:.56s }
+.hanger:nth-child(4) { left:67%; --level:69%; --tilt:2deg; --delay:.14s }
+.hanger::before, .suspension::before, .suspension::after {
+  content:""; position:absolute; left:50%; width:var(--link);
+  translate:-50% 0; background:url(gallery/chain.svg) center bottom / 100% auto repeat-y;
+  filter:drop-shadow(1px 2px 1px #14050890);
+}
+.hanger::before { top:0; bottom:calc(var(--ratio) * 65cqw) }
+.portrait {
+  position:absolute; top:100%; width:100%; aspect-ratio:1 / var(--ratio);
+  transform:translateY(-50%) rotate(var(--tilt)); transform-origin:50% -15%;
+  filter:drop-shadow(4px 10px 8px #0a030590);
+}
+/* Both branches pivot with the portrait. Extend their ends behind the moulding. */
+.suspension {
+  position:absolute; top:-15%; width:100%; left:0;
+  --run:24cqw;
+  --rise:calc(var(--ratio) * 21cqw);
+  --angle:atan2(var(--run), var(--rise));
+}
+.hanger:nth-child(2) .suspension { --rise:28cqw }
+.hanger:nth-child(3) .suspension { --run:19cqw; --rise:45cqw }
+.suspension::before, .suspension::after {
+  top:0; height:hypot(var(--run),var(--rise)); transform-origin:50% 0;
+  rotate:var(--angle);
+}
+.suspension::after { rotate:calc(-1 * var(--angle)) }
+.portrait::after {
+  content:""; position:absolute; top:-15%; left:50%;
+  width:calc(var(--link) * 1.9); aspect-ratio:1;
+  border-radius:50%; transform:translate(-50%,-50%);
+  background:conic-gradient(#91602c,#f8d28d,#70431e,#d0a25d,#63401d,#ffe4aa,#91602c);
+  mask:radial-gradient(circle,transparent 35%,black 40%);
+  box-shadow:inset 0 0 1px #371d08;
+}
+.crop { position:absolute; overflow:hidden; background:#372219 }
+.crop img {
+  width:100%; height:100%; object-fit:cover; object-position:var(--focus,center);
+  transform:scale(var(--zoom,1)); transform-origin:var(--focus,center);
+  filter:grayscale(.65) sepia(.18) contrast(.98) brightness(.96);
+}
+.crop::after { content:""; position:absolute; inset:0; background:radial-gradient(ellipse,transparent 50%,#18090566) }
+.rim { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; filter:saturate(.86) brightness(.91) }
+/* Match each photo to the inner lip of its gilded frame. */
+.hanger:nth-child(1) { --ratio:1.398; --zoom:1.1; --focus:48% 76% }
+.hanger:nth-child(1) .crop { inset:11% 16% }
+.hanger:nth-child(2) { --ratio:1.007; --zoom:1.07; --focus:60% 41% }
+.hanger:nth-child(2) .crop { inset:12%; border-radius:50% }
+.hanger:nth-child(3) { --ratio:1.585; --zoom:1.88; --focus:49% 41% }
+.hanger:nth-child(3) .crop { inset:19% 10% 13%; border-radius:50% }
+.hanger:nth-child(4) { --ratio:.708 }
+.hanger:nth-child(4) .crop { inset:15% 11% }
+@media (min-width:960px) and (min-height:540px) {
+  .gallery { position:fixed; inset:64px 0 0; z-index:3; --side:calc(50vw - 255px) }
+  .hanger { width:min(calc(var(--side) * .42),26svh,236px) }
+  .hanger:nth-child(1) { left:calc(var(--side) * .33); width:min(calc(var(--side) * .42),23svh,223px) }
+  .hanger:nth-child(2) { left:calc(var(--side) * .70) }
+  .hanger:nth-child(3) { left:calc(100% - var(--side) * .70) }
+  .hanger:nth-child(4) { left:calc(100% - var(--side) * .33); width:min(calc(var(--side) * .53),34svh,286px) }
+  .hanger:is(:nth-child(2),:nth-child(3)) { width:min(calc(var(--side) * .37),24svh,208px) }
+}
+@media (max-width:959.98px), (max-height:539.98px) {
+  .gallery { position:relative; margin:0 auto; width:min(100%,540px); aspect-ratio:1/1.38 }
+  .hanger:nth-child(1) { z-index:1; left:25%; --level:28% }
+  .hanger:nth-child(2) { left:25%; --level:73%; width:30% }
+  .hanger:nth-child(3) { z-index:1; left:75%; --level:29%; width:30% }
+  .hanger:nth-child(4) { left:75%; --level:76%; width:42% }
+  .hanger:nth-child(2)::before, .hanger:nth-child(4)::before { top:46% }
+  .gallery { border-top:1px solid #c5985566 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  [data-gallery] .gallery:not(.waiting) .hanger { animation:lower 1.25s cubic-bezier(.25,.65,.24,1) var(--delay) both }
+  .hanger:nth-child(1) { --period:7.8s; --arc:.48deg }
+  .hanger:nth-child(2) { --period:6.7s; --arc:-.65deg }
+  .hanger:nth-child(3) { --period:8.4s; --arc:-.52deg }
+  .hanger:nth-child(4) { --period:7.2s; --arc:.56deg }
+  [data-gallery] .gallery:not(.waiting) .portrait {
+    --settle:1.95s;
+    animation:
+      sway var(--settle) ease-in-out var(--delay) both,
+      gentle-sway var(--period) ease-in-out calc(var(--delay) + var(--settle)) infinite;
+  }
+}
+@keyframes lower {
+  from { translate:0 -180% }
+  to { translate:0 0 }
+}
+@keyframes sway {
+  0% { transform:translateY(-50%) rotate(calc(var(--tilt) * -1)) }
+  42% { transform:translateY(-50%) rotate(calc(var(--tilt) * 2.2)) }
+  70% { transform:translateY(-50%) rotate(calc(var(--tilt) * .45)) }
+  88% { transform:translateY(-50%) rotate(calc(var(--tilt) * 1.18)) }
+  100% { transform:translateY(-50%) rotate(var(--tilt)) }
+}
+/* Keep the same suspension point and resting tilt as the initial swing. */
+@keyframes gentle-sway {
+  0%, 50%, 100% { animation-timing-function:cubic-bezier(.33,.52,.66,1); transform:translateY(-50%) rotate(var(--tilt)) }
+  25% { transform:translateY(-50%) rotate(calc(var(--tilt) + var(--arc))) }
+  75% { transform:translateY(-50%) rotate(calc(var(--tilt) - var(--arc))) }
+}
+
+/* A brief compression before the wax lifts off the paper. */
+@media (prefers-reduced-motion:no-preference) {
+  .opening .seal img { animation:seal-release .5s ease-out both }
+  @keyframes seal-release {
+    0% { opacity:1; transform:translate(-50%,-50%) }
+    22% { opacity:1; transform:translate(-50%,-48%) scale(.92); filter:brightness(.93) }
+    50% { opacity:1; transform:translate(-50%,-55%) scale(1.045) rotate(3deg) }
+    100% { opacity:0; transform:translate(-40%,-100%) rotate(12deg) scale(1.1) }
+  }
+}
+.gallery.waiting .hanger { opacity:0 }
+.portrait { padding:0; cursor:zoom-in }
+.opened .portrait { pointer-events:auto }
+.portrait:focus-visible { outline-offset:5px }
+@media (hover:hover) {
+  .portrait:hover .rim { filter:saturate(.92) brightness(1.08) }
+}
+html:has(#photo-viewer[open]) { overflow:hidden }
+#photo-viewer {
+  padding:0; border:0; background:transparent; color:#f8e3c9;
+  width:min(94vw, 1100px); height:96dvh; max-width:none; max-height:none; text-align:center;
+  font:500 19px var(--serif);
+}
+#photo-viewer::backdrop { background:#14060bea }
+#photo-viewer[open] { display:grid; grid-template-rows:auto 1fr auto; align-items:center }
+.dismiss { justify-self:end }
+.full-photo {
+  display:block; margin:auto; max-width:100%; max-height:calc(96dvh - 116px);
+  border:1px solid #b38c55; padding:4px; background:#372219;
+  box-shadow:0 8px 22px #09020480;
+}
+.photo-controls { display:flex; align-items:center; justify-content:center; gap:14px }
+.photo-controls button { font:24px/1 Georgia,serif; min-width:48px }
+#photo-viewer button:hover { color:white; text-decoration:underline; text-underline-offset:4px }
+@media (prefers-reduced-motion:no-preference) {
+  #photo-viewer[open] { animation:view-photo .22s ease-out }
+  @keyframes view-photo { from { opacity:0; transform:scale(.97) } }
 }
