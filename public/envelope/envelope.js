@@ -1,4 +1,48 @@
 (()=>{const body=document.body,card=document.querySelector('.letter-card'),open=document.getElementById('open'),replay=document.getElementById('replay');let timers=[],autoTimer=null,lang='en';const reduced=matchMedia('(prefers-reduced-motion: reduce)');const t={en:{title:'Something beautiful<br>is on its way.',subtitle:'A little letter. A day to remember.',save:'Save the date',date:'Sunday, October 24, 2027',city:'Mexico City, Mexico',download:'Download calendar file',welcome:'We’re gathering our favorite people for a day of love, family, and everything that comes next.',invitation:'Formal invitation to follow.',calendar:'Add to calendar',open:'Open our invitation',skip:'Skip animation',replay:'Replay envelope'},es:{title:'Algo hermoso<br>está por llegar.',subtitle:'Una pequeña carta. Un día para recordar.',save:'Reserva la fecha',date:'Domingo, 24 de octubre de 2027',city:'Ciudad de México, México',download:'Descargar archivo de calendario',welcome:'Reuniremos a nuestras personas favoritas para celebrar el amor, la familia y todo lo que está por venir.',invitation:'La invitación formal llegará más adelante.',calendar:'Agregar al calendario',open:'Abrir nuestra invitación',skip:'Saltar animación',replay:'Volver a abrir el sobre'}};
+const song = document.getElementById('song');
+const music = document.getElementById('music');
+let quiet = false;
+let needsTap = false;
+song.volume = 0.45;
+
+function musicLabel() {
+  const es = document.documentElement.lang === 'es';
+  const playing = !song.paused && !song.muted;
+  const manual = needsTap || song.ended || (body.classList.contains('opened') && !playing && !quiet);
+  music.querySelector('span').textContent = quiet ? (es ? 'Activar música' : 'Unmute music')
+    : manual ? (es ? 'Reproducir música' : 'Play music')
+    : (es ? 'Silenciar música' : 'Mute music');
+  music.classList.toggle('is-quiet', quiet || manual);
+}
+async function playSong() {
+  if (quiet || document.hidden || !body.classList.contains('opened')) return;
+  try {
+    await song.play();
+    needsTap = false;
+  } catch (error) {
+    // Browsers may require a direct gesture after the automatic reveal.
+    if (error.name !== 'AbortError') needsTap = true;
+  }
+  musicLabel();
+}
+music.addEventListener('click', () => {
+  if (quiet || needsTap || (body.classList.contains('opened') && song.paused)) {
+    quiet = song.muted = false;
+    needsTap = false;
+    if (song.error) song.load();
+    playSong();
+  } else {
+    quiet = song.muted = true;
+    song.pause();
+  }
+  musicLabel();
+});
+for (const event of ['playing', 'pause', 'ended', 'error']) song.addEventListener(event, musicLabel);
+music.hidden = false;
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && body.classList.contains('opened')) musicLabel();
+});
+
 const picker = document.querySelector('.calendar-picker');
 picker.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
@@ -32,14 +76,15 @@ function updateCalendar(lang) {
     'Ver Seminario 12 en Google Maps' : 'View Seminario 12 on Google Maps');
   card.setAttribute('aria-label', t[lang].save);
 }
-function language(l){lang=l;document.documentElement.lang=l;for(const [id,value]of Object.entries(t[l])){const el=document.getElementById(id==='title'?'intro-title':id==='subtitle'?'intro-subtitle':id);if(el){if(id==='open')el.setAttribute('aria-label',value);else el.innerHTML=value;}}document.getElementById('seal-hint').textContent=l==='es'?'Toca para abrir':'Tap to open';updateCalendar(l);document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===l)));const days=Math.max(0,Math.ceil((Date.parse('2027-10-24T00:00:00-06:00')-Date.now())/86400000));document.getElementById('countdown').textContent=days?(l==='es'?`${days} días para celebrar juntos`:`${days} days until we celebrate together`):(l==='es'?'24 de octubre de 2027':'October 24, 2027');}
-function clear(){clearTimeout(autoTimer);autoTimer=null;timers.forEach(clearTimeout);timers=[];}function finish(){clear();body.className='opened';card.inert=false;open.disabled=false;replay.hidden=false;document.getElementById('names').focus({preventScroll:true});}function start(){if(body.classList.contains('opening')||body.classList.contains('opened'))return;clear();if(reduced.matches){finish();return;}open.disabled=true;body.classList.add('opening');
+function language(l){lang=l;document.documentElement.lang=l;for(const [id,value]of Object.entries(t[l])){const el=document.getElementById(id==='title'?'intro-title':id==='subtitle'?'intro-subtitle':id);if(el){if(id==='open')el.setAttribute('aria-label',value);else el.innerHTML=value;}}document.getElementById('seal-hint').textContent=l==='es'?'Toca para abrir':'Tap to open';updateCalendar(l);musicLabel();document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===l)));const days=Math.max(0,Math.ceil((Date.parse('2027-10-24T00:00:00-06:00')-Date.now())/86400000));document.getElementById('countdown').textContent=days?(l==='es'?`${days} días para celebrar juntos`:`${days} days until we celebrate together`):(l==='es'?'24 de octubre de 2027':'October 24, 2027');}
+function clear(){clearTimeout(autoTimer);autoTimer=null;timers.forEach(clearTimeout);timers=[];}function finish(){clear();body.className='opened';playSong();card.inert=false;open.disabled=false;replay.hidden=false;document.getElementById('names').focus({preventScroll:true});}function start(){if(body.classList.contains('opening')||body.classList.contains('opened'))return;clear();if(reduced.matches){finish();return;}if(!quiet && !song.readyState) song.load();
+open.disabled=true;body.classList.add('opening');
   // Once the flap is open, start both slides in the same frame.
   timers.push(setTimeout(()=>{
     body.classList.add('dropping');
     timers.push(setTimeout(finish,1450));
   },1800));
-}function reset(){clear();body.className='';card.inert=true;open.disabled=false;replay.hidden=true;open.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});armAutoOpen();}function armAutoOpen(){clearTimeout(autoTimer);if(!document.hidden&&!body.classList.contains('opening')&&!body.classList.contains('opened'))autoTimer=setTimeout(start,6000);}document.addEventListener('visibilitychange',()=>{clearTimeout(autoTimer);if(!document.hidden)armAutoOpen();});open.addEventListener('click',start);document.getElementById('seal-hint').addEventListener('click',start);document.getElementById('skip').addEventListener('click',finish);replay.addEventListener('click',reset);document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>language(b.dataset.lang)));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!body.classList.contains('opened'))finish();});reduced.addEventListener('change',()=>{if(reduced.matches&&body.classList.contains('opening'))finish();});
+}function reset(){clear();body.className='';song.pause();musicLabel();card.inert=true;open.disabled=false;replay.hidden=true;open.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});armAutoOpen();}function armAutoOpen(){clearTimeout(autoTimer);if(!document.hidden&&!body.classList.contains('opening')&&!body.classList.contains('opened'))autoTimer=setTimeout(start,6000);}document.addEventListener('visibilitychange',()=>{clearTimeout(autoTimer);if(!document.hidden)armAutoOpen();});open.addEventListener('click',start);document.getElementById('seal-hint').addEventListener('click',start);document.getElementById('skip').addEventListener('click',finish);replay.addEventListener('click',reset);document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>language(b.dataset.lang)));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!body.classList.contains('opened'))finish();});reduced.addEventListener('change',()=>{if(reduced.matches&&body.classList.contains('opening'))finish();});
 const household = document.querySelector('details.household');
 household?.addEventListener('toggle', () => {
   if (household.open && body.classList.contains('opened')) {

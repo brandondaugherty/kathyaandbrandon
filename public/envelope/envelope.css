@@ -150,3 +150,20 @@ summary:hover { background:#701425 }
 .calendar-links a:hover { background:#ac703220 }
 .form-success { overflow-wrap:anywhere }
 .form-success .signature { font:italic 20px var(--serif) }
+
+/* Keep the music control within reach while guests fill in the form. */
+.opened header {
+  position:sticky; top:0; z-index:10;
+  background:#29080cf5;
+}
+html { scroll-padding-top:64px }
+#music {
+  display:flex; align-items:center; gap:7px; margin-left:auto;
+  font:500 16px var(--serif); color:#f7ddba;
+}
+#music[hidden], #music:not(.is-quiet) .silent { display:none }
+#music:hover { text-decoration:underline; text-underline-offset:4px }
+@media (max-width:360px) {
+  header button { padding-inline:8px }
+  #music { font-size:15px }
+}
