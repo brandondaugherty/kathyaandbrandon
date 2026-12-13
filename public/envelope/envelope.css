@@ -30,7 +30,6 @@ body:not(.opened):not(.dropping) .stage { height:calc(var(--offset) + var(--heig
 .shell { position:absolute; top:var(--offset); left:0; width:100%; height:var(--height); pointer-events:none }
 .envelope-back { z-index:0; border-radius:8px; background:linear-gradient(#77341044,#cba47d11),url(art/paper.webp) center/cover; box-shadow:0 16px 30px #10000480 }
 .pocket { z-index:4; border-radius:8px }
-.pocket image { clip-path:inset(0 0 2%) fill-box }
 .flap {
   z-index:5; transform-origin:50% 0;
   transition:top 1.25s ease,transform 1.3s ease-in-out .5s,z-index 0s 1.15s;
@@ -47,7 +46,6 @@ body:not(.opened):not(.dropping) .stage { height:calc(var(--offset) + var(--heig
   display:block;
 }
 .seal { filter:drop-shadow(0 3px 3px #45170655) }
-.seal img { clip-path:polygon(0 0,100% 0,100% 22%,91% 30%,94% 37%,100% 41%,100% 100%,0 100%,0 42%,8% 32%,0 25%) }
 .seal:hover { filter:drop-shadow(0 5px 4px #45170666) brightness(1.06) }
 .actions { margin:20px auto 26px; width:90% }
 #seal-hint { cursor:pointer; margin:0; font:italic 30px/1.4 var(--serif); text-wrap:balance }
