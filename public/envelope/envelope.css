@@ -1,7 +1,7 @@
 * { box-sizing: border-box }
 body {
   --width: min(510px,92vw);
-  --height: calc(var(--width) * 440 / 510);
+  --height: calc(var(--width) * 356 / 510);
   --offset: clamp(46px, (100svh - var(--height) - 186px) / 2, 260px);
   --raised: max(var(--offset), calc(var(--height) * .56));
   --travel: calc(var(--raised) - var(--offset));
@@ -41,16 +41,22 @@ body:not(.opened):not(.dropping) .stage { height:calc(var(--offset) + var(--heig
   padding:0; pointer-events:auto; border-radius:8px;
 }
 .seal img {
-  position:absolute; left:50%; top:50.5%; width:25.1%;
-  transform:translate(-50%,-50%); transition:transform .55s,opacity .5s;
+  position:absolute; left:50%; top:53%; width:26%;
+  transform:translate(-50%,-50%); transition:transform .55s,opacity .5s,translate .18s ease,scale .12s ease;
   display:block;
 }
 .seal { filter:drop-shadow(0 3px 3px #45170655) }
-.seal:hover { filter:drop-shadow(0 5px 4px #45170666) brightness(1.06) }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .seal:enabled:hover { filter:drop-shadow(0 5px 4px #45170666) brightness(1.06) }
+  .seal:enabled:hover img { translate:0 -3px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .seal:enabled:active img { translate:0 1px; scale:.97; transition-duration:.07s }
+}
 .actions { margin:20px auto 26px; width:90% }
 #seal-hint { cursor:pointer; margin:0; font:italic 30px/1.4 var(--serif); text-wrap:balance }
 #skip { font:13px Arial,sans-serif }
-#replay { margin:22px auto 36px; border:1px solid #c6a372; background:#2b100e; padding:12px 24px; font-size:18px }
+#replay { margin:12px auto 28px; color:#e0c9b2; font:italic 17px var(--serif); text-decoration:underline; text-underline-offset:4px; text-decoration-color:#c6a37299 }
 
 /* The card keeps its final width. Reveal only the portion above the pocket base. */
 .letter-card {
@@ -66,14 +72,22 @@ body:not(.opened):not(.dropping) .stage { height:calc(var(--offset) + var(--heig
 .opening .actions { visibility:hidden }
 .opening:not(.dropping) .stage { min-height:calc(100svh - 64px) }
 .opening .letter-card {
-  top:var(--travel); transform:translateY(calc(12px - var(--travel))); clip-path:inset(0 0 calc(100% - var(--height) - var(--raised) + 24px));
-  transition:top 1.25s ease,transform 1.2s ease 1.85s,clip-path 1.2s ease 1.85s;
+  top:var(--travel);
+  transition:top 1.25s ease;
 }
-/* Move the mask with the front pocket, including when the form is expanded on replay. */
+/* Use one timeline so the visible bottom of the rising card tracks the falling pocket. */
+.dropping {
+  --slide: 1.4s cubic-bezier(.42,0,.4,1);
+  --fall: 120vh;
+}
 .dropping .actions { display:none }
-.dropping .letter-card { clip-path:inset(0 0 calc(100% - var(--height) - var(--raised) + 24px - 120vh)); transition:clip-path 1.4s cubic-bezier(.5,0,.8,.5) }
-.dropping .shell { transform:translateY(120vh); transition:transform 1.4s cubic-bezier(.5,0,.8,.5) }
-.dropping .flap { transform:translateY(120vh) rotateX(180deg) }
+.dropping .letter-card {
+  transform:translateY(calc(12px - var(--travel)));
+  clip-path:inset(0 0 calc(100% - var(--height) - var(--raised) + 24px - var(--fall)));
+  transition:transform var(--slide),clip-path var(--slide);
+}
+.dropping .shell { transform:translateY(var(--fall)); transition:transform var(--slide) }
+.dropping .flap { transform:translateY(var(--fall)) rotateX(180deg) }
 .dropping .seal,.opened .shell,.opened .opening-copy,.opened .actions { display:none }
 .opened .letter-card { transform:none; clip-path:none }
 .opened .stage { margin-top:12px }
@@ -86,7 +100,12 @@ body:not(.opened):not(.dropping) .stage { height:calc(var(--offset) + var(--heig
 .save { margin:6px auto 15px; font:italic 29px var(--serif) }
 #names { margin:0; font:400 clamp(44px,12vw,64px)/1.08 'Pirata One',Georgia,serif; color:var(--wine); outline:none }
 #names span { display:block; font:italic .64em/1.1 var(--serif); margin:3px 0 }
-.flower img { display:block; width:32%; max-width:120px; height:auto; margin:20px auto 12px }
+.offering {
+  display:flex; align-items:center; justify-content:space-between;
+  width:76%; max-width:270px; margin:24px auto 20px;
+}
+.offering img { display:block; width:47%; height:auto; mix-blend-mode:multiply; filter:saturate(.6) brightness(1.025) }
+.offering img:first-child { width:50% }
 .date { font-size:30px; margin:0 }
 .venue { font-size:23px; line-height:1.25; margin:7px auto }
 .letter-details { font:18px/1.35 var(--serif) }
@@ -101,6 +120,7 @@ body:not(.opened):not(.dropping) .stage { height:calc(var(--offset) + var(--heig
 summary { display:block; width:fit-content; margin:12px auto 0; background:var(--wine); color:#fff3de; border-color:var(--wine); list-style:none }
 summary::-webkit-details-marker { display:none }
 summary:hover { background:#701425 }
+.household { scroll-margin-top:20px }
 .household[open] summary::after { content:"  −" }
 .household-section { margin-top:20px; padding-top:20px }
 .countdown { color:#605022; font:500 16px var(--serif); padding-top:16px; margin:20px auto 4px }
@@ -115,3 +135,18 @@ summary:hover { background:#701425 }
   body::before { background-size:720px auto }
 }
 @media(prefers-reduced-motion:reduce){* { transition:none!important }}
+
+.date { font-size:clamp(21px,5.8vw,28px); text-wrap:balance }
+:lang(es).date { font-size:clamp(20px,5vw,25px) }
+#venue-map { color:inherit; text-underline-offset:4px; text-decoration:1px underline #956b48 }
+#venue-map::after { content:" ↗"; font-size:.7em }
+#calendar { margin:0 auto; background:transparent }
+#calendar:hover, .calendar-picker[open] #calendar { background:#ac703220 }
+#calendar::after { content:" ▾"; font-size:.76em }
+.calendar-picker[open] #calendar::after { content:" ▴" }
+.calendar-links { margin:6px auto; max-width:260px; border:1px solid #99654588; background:#fff9ec77 }
+.calendar-links a { display:block; padding:11px 4px; color:var(--wine); text-underline-offset:3px }
+.calendar-links a[hidden] { display:none }
+.calendar-links a:hover { background:#ac703220 }
+.form-success { overflow-wrap:anywhere }
+.form-success .signature { font:italic 20px var(--serif) }
