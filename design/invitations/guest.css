@@ -1,0 +1,14 @@
+#demo{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;background:#f5e8d4;color:#481522;font:14px Georgia;padding:6px}
+#demo a{color:inherit}
+#demo select,#demo button{padding:7px;background:transparent;min-height:34px;border:1px solid #b9956b;border-radius:3px;color:inherit;font:inherit}
+#demo button{background:#521221;color:ivory}
+#demo [hidden],.household[hidden],#household-form [hidden]{display:none}
+body{--offset:clamp(112px,(100svh - var(--height) - 184px)/2,255px)}
+#recipient{position:absolute;top:calc(var(--offset) - 100px);width:100%;text-align:center;transition:opacity .24s}
+#recipient small{font:11px Arial;letter-spacing:3px;text-transform:uppercase;color:#edcc9b}
+#recipient em{display:block;font:italic clamp(29px,8vw,42px)/1.05 var(--serif);margin:8px auto;overflow-wrap:anywhere}
+.opening #recipient,.opened #recipient{opacity:0;pointer-events:none}
+#guests button{font-size:16px;color:#580f1d;text-decoration:underline;padding-inline:0}
+#guests input{width:100%}
+#demo-note{font:15px/1.5 Georgia;text-align:center}
+#form-success{font-size:20px;line-height:1.5}

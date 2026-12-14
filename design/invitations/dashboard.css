@@ -1,0 +1,41 @@
+body{background:linear-gradient(#1c090ff0,#270c14df),url(/assets/botanical-wallpaper.jpg) center/cover fixed;color:#f8e7cc}
+main{max-width:1240px;margin:36px auto}
+header{position:relative;padding-bottom:8px}
+header a{position:absolute;right:0;bottom:25px}
+aside,footer,#notice{font:14px/1.6 Georgia;color:#efd6b3;margin:15px 0}
+#stats{display:flex;gap:38px;flex-wrap:wrap;font:20px 'Cormorant Garamond',Georgia}
+strong{font:34px 'Pirata One';padding-right:7px}
+nav{gap:9px}
+input,button,select{font:15px Georgia;border-radius:4px;padding:11px;margin:0}
+select{border:1px solid #b68e64;color:#3e1e22;background:#fff5e6}
+input[type=search]{width:235px;margin-right:auto}
+button{background:transparent;color:inherit}
+.primary{background:#721623;color:#fff4e5}
+button:hover,a:hover{text-decoration:underline;text-underline-offset:3px}
+#sheet,dialog{background:#fff5e6;color:#3b2020;border:1px solid #b68e64;border-radius:6px}
+#sheet{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;text-align:left}
+th{font:12px Arial;letter-spacing:1px;text-transform:uppercase;background:#efdfc7}
+td,th{padding:17px 14px;border-bottom:1px solid #c7a57e66;white-space:nowrap}
+td a,td button,dialog p button{color:#681525;font:inherit;text-decoration:underline;text-underline-offset:3px;border:none;padding:4px}
+td:first-child button{font-weight:bold}
+td span{font:13px Arial;background:#efdfc7;border-radius:14px;padding:5px 10px}
+.Submitted{background:#dae1c7;color:#34502e}
+.Disabled{background:#dfd8d6}
+dialog{width:min(90vw,460px);padding:24px}
+dialog::backdrop{background:#100407bc}
+dialog input{margin-top:5px;padding:9px}
+label{margin:13px 0;font-size:15px}
+input[type=checkbox]{width:auto}
+dialog nav{margin-bottom:0;justify-content:end}
+pre{white-space:pre-wrap;max-height:36vh;overflow:auto}
+button:disabled{opacity:.5}
+#notice:not(:empty){position:fixed;bottom:12px;left:50%;transform:translateX(-50%);padding:10px 20px;border:1px solid #b68e64;background:#32101a}
+@media(max-width:720px){
+main{padding:0 14px;margin:20px auto}header a{position:static}#stats{gap:10px 20px}
+table,tbody,td{display:block}thead{display:none}tr{display:grid;grid-template-columns:1fr 1fr;padding:12px;border-bottom:1px solid #bd9971}
+td{padding:6px;border:0;white-space:normal;overflow-wrap:anywhere}
+td:first-child,td:last-child{grid-column:span 2}
+td:first-child{font-size:20px}
+td:nth-child(3)::before{content:"Max guests · "}
+input[type=search]{width:100%}}
