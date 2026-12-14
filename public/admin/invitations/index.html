@@ -17,7 +17,8 @@
 <p><b>Archived</b> · Hidden from current lists and CSV exports. The link is off. Select Archived to view or restore the household.</p>
 <p><b>Follow-up</b> · Waiting at least 7 or 14 days for details, starting when you marked the link sent. If there’s no sent date, the first open counts instead. No reminders are sent.</p>
 <p>Use Refresh for the latest activity. Times are local. Previews don’t count. These statuses don’t confirm delivery, identity or attendance.</p></details>
-<div id="stats" aria-label="Filter by invitation status"></div><p id="capacity"></p><p id="load" role="status">Loading invitations…</p>
+<div id="sides" role="group" aria-label="Filter by wedding side"></div>
+<div id="stats" aria-label="Filter by invitation status"></div><p id="capacity" role="status"></p><p id="load" role="status">Loading invitations…</p>
 <nav><input type="search" placeholder="Find a household" aria-label="Find a household">
 <select id="status" aria-label="Filter by status"><option>Current invitations</option><option>Unsent</option><option>Sent</option><option>Opened</option><option>Submitted</option><option>Disabled</option><option>Archived</option></select>
 <select id="followup" aria-label="Follow-up"><option value="0">Follow-up · All</option><option value="7">Follow-up · 7+ days</option><option value="14">Follow-up · 14+ days</option></select>
@@ -32,10 +33,14 @@
 <label>On the envelope<input name="display" maxlength="36" required></label>
 <label>Maximum guests, including the recipient<input name="max" type="number" min="1" max="99" required></label>
 <label>Language <select name="lang"><option>EN</option><option>ES</option></select></label>
+<label>Side (organizers only) <select name="side">
+<option value="Bride">Kathya · Bride</option><option value="Groom">Brandon · Groom</option>
+<option>Both</option><option selected>Unassigned</option></select></label>
 <label>Private notes<input maxlength="1000" name="notes"></label>
 <label><input type="checkbox" name="disabled"> Disable invitation link</label>
 <nav><button type="button" class="cancel">Cancel</button><button class="primary">Save invitation</button></nav><p role="alert"></p></form></dialog>
 <dialog id="csv"><h2>Import households</h2><p>Up to 500 households per import. <button id="template">Download template</button></p>
+<p>For side, enter Bride, Groom, Both or Unassigned. Blank entries default to Unassigned.</p>
 <input type="file" accept=".csv" aria-label="CSV file"><pre></pre>
 <nav><button class="cancel">Cancel</button><button id="confirm" class="primary" disabled>Import</button></nav><p role="alert"></p></dialog>
 <dialog id="archive" aria-labelledby="archive-title"><h2 id="archive-title"></h2>

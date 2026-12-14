@@ -93,7 +93,7 @@ async function editResponse(request,db){
 }
 
 export function csv(rows){
-  const columns=['created_at','household_name',...Object.keys(limits)];
+  const columns=['created_at','household_name',...Object.keys(limits),'side'];
   const cell=v=>'"'+String(v??'').replace(/^[\s]*[=+@-]/,m=>"'"+m).replace(/"/g,'""')+'"';
   return '\uFEFF'+[columns,...rows.map(r=>columns.map(k=>r[k]))].map(row=>row.map(cell).join(',')).join('\r\n');
 }
@@ -110,7 +110,7 @@ async function route(request,env){
     if(path.startsWith('/admin/api/')){
       if(!env.DB)return json({error:'Database not configured'},503);
       if(path!=='/admin/api/guests'&&path!=='/admin/api/export')return json({error:'Not found'},404);
-      const result=await env.DB.prepare(`SELECT h.*,i.archived_at,i.max_guests FROM households h
+      const result=await env.DB.prepare(`SELECT h.*,i.archived_at,i.max_guests,i.side FROM households h
         LEFT JOIN invitations i ON i.id=substr(h.id,8) AND h.id LIKE 'invite:%'
         ORDER BY h.created_at DESC`).all();
       if(path.endsWith('/export'))return new Response(csv(result.results.filter(row=>!row.archived_at)),{headers:{...headers,'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="wedding-households.csv"'}});

@@ -67,6 +67,7 @@ function render(){
  }
  for(const row of filtered){
   const card=add(container,'article','');if(row.archived_at)add(card,'p','Archived invitation','received');if(row.household_name)add(card,'p',row.household_name,'value');add(card,'h2',row.fullName);add(card,'p',row.email);
+  if(row.side)add(card,'p','Side · '+row.side,'received')
   add(card,'p','Received '+new Date(row.created_at).toLocaleString(), 'received');
   if(row.edited_at)add(card,'p','Edited by an organizer '+new Date(row.edited_at).toLocaleString(),'received')
   if(!row.archived_at)add(card,'button','Edit response').onclick=()=>openEditor(row)

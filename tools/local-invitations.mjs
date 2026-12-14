@@ -52,6 +52,7 @@ if(resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   await migrate('0004_invitation_links.sql')
   await migrate('0005_invitation_archive.sql')
   await migrate('0006_response_edits.sql')
+  await migrate('0007_invitation_side.sql')
   if(!(await db.prepare('SELECT COUNT(*) AS n FROM invitations').first()).n){
     for(const row of [['Rivera','Sofia',1,'EN'],['Torres','Alex & Sam',2,'EN'],['Morales','Familia Morales',4,'ES']]){
       await db.prepare('INSERT INTO invitations(id,household,household_key,display,max_guests,language) VALUES (?,?,?,?,?,?)').bind(crypto.randomUUID(),row[0],row[0].toLowerCase(),...row.slice(1)).run()

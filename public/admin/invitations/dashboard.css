@@ -3,7 +3,12 @@ main{max-width:1240px;margin:36px auto}
 header{position:relative;padding-bottom:8px}
 header a{position:absolute;right:0;bottom:25px}
 aside,footer,#notice{font:14px/1.6 Georgia;color:#efd6b3;margin:15px 0}
-#stats{display:flex;gap:8px;flex-wrap:wrap}
+#sides,#stats{display:flex;gap:8px;flex-wrap:wrap}
+#sides{margin:18px 0 12px}
+#sides button{border-radius:24px;padding:9px 16px;color:#efd6b3;border-color:#b68e6466}
+#sides button[aria-pressed=true]{background:#efd6b3;color:#36121b}
+@media(max-width:720px){#sides button{font-size:14px;padding:9px 11px;flex:auto}}
+td:first-child small{margin:3px 4px}
 #stats button{display:flex;align-items:center;justify-content:center;flex:1;background:#fce6bf0a;color:#f8e7cc;border-color:#b68e6466;font:19px 'Cormorant Garamond',Georgia;padding:6px 10px}
 #stats button[aria-pressed=true]{color:#36121b;background:#efd6b3}
 #capacity{font-size:14px;color:#edcc9b;margin:10px 0}

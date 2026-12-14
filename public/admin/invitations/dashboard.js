@@ -5,6 +5,17 @@ const edit=$('#edit'),form=$('form'),csv=$('#csv'),file=$('[type=file]'),confirm
 const state=r=>r.archived_at?'Archived':r.disabled?'Disabled':r.submitted?'Submitted':r.opened_at?'Opened':r.sent_at?'Sent':'Unsent'
 const link=r=>location.origin+'/i/'+r.token
 let rows=[],visible=[],active,batch=[],timer
+let side=''
+const sideLabels=new Map([['','All sides'],...Array.from(form.elements.side.options,o=>[o.value,o.text])])
+for(const [value,label] of sideLabels){
+  const filter=button(label,()=>{
+    side=value
+    for(const b of $('#sides').children)b.setAttribute('aria-pressed',String(b===filter))
+    draw()
+  })
+  filter.setAttribute('aria-pressed',String(value===side))
+  $('#sides').append(filter)
+}
 
 if(location.hostname==='127.0.0.1'){
   $('aside').textContent='Local preview · Use sample details only. Links work on this computer and accept one response each.'
@@ -80,8 +91,9 @@ function statusChanged(){
   draw()
 }
 function draw(){
+  const group=side?rows.filter(r=>r.side===side):rows
   const counts={Unsent:0,Sent:0,Opened:0,Submitted:0,Disabled:0,Archived:0}
-  for(const r of rows)counts[state(r)]++
+  for(const r of group)counts[state(r)]++
   $('#stats').replaceChildren()
   for(const [label,value] of Object.entries(counts)){
     const filter=button('',()=>{
@@ -96,25 +108,31 @@ function draw(){
     filter.append(n,label)
     $('#stats').append(filter)
   }
-  $('#capacity').textContent=rows.filter(r=>!r.disabled&&!r.archived_at).reduce((s,r)=>s+r.max,0)+' guest places across enabled invitations'
+  const enabled=group.filter(r=>!r.disabled&&!r.archived_at)
+  const places=enabled.reduce((s,r)=>s+r.max,0)
+  $('#capacity').textContent=places+(places===1?' guest place':' guest places')+' across '+enabled.length+(enabled.length===1?' enabled invitation':' enabled invitations')
   const archived=$('#status').value==='Archived'
   for(const id of ['#add','#import','#export'])$(id).hidden=archived
   const body=$('tbody'),query=$('[type=search]').value.trim().toLowerCase()
   body.replaceChildren()
   const days=Number($('#followup').value),now=Date.now()
-  const candidates=days?followUps(rows,days,now):rows
+  const candidates=days?followUps(group,days,now):group
   visible=candidates.filter(r=>{
     if($('#status').selectedIndex ? state(r)!==$('#status').value : r.archived_at)return false
     return (r.display+' '+r.household).toLowerCase().includes(query)
   })
   $('#matches').hidden=!days
   $('#matches').textContent=days?visible.length+(visible.length===1?' household':' households')+' awaiting details for '+days+'+ days · Oldest first · No automatic reminders':''
-  $('#export').textContent=days?'Export matches':'Export CSV'
+  $('#export').textContent=side||days||query||$('#status').selectedIndex?'Export matches':'Export CSV'
+  $('#export').disabled=!visible.length
   for(const r of visible){
     const tr=body.insertRow()
     const badge=document.createElement('span')
     badge.textContent=badge.className=state(r)
     for(const v of [r.archived_at?r.household:button(r.household,()=>openEdit(r)),r.display,r.max,r.lang,badge])tr.insertCell().append(v)
+    const affiliation=document.createElement('small')
+    affiliation.textContent=sideLabels.get(r.side)
+    tr.cells[0].append(affiliation)
     for(const [label,time] of [['Sent',r.sent_at],['Opened',r.opened_at],['Submitted',r.submitted_at],['Archived',r.archived_at]]){
       if(!time)continue
       const stamp=document.createElement('small')
@@ -176,9 +194,9 @@ async function load(){
   $('#capacity').textContent=''
   try{
     rows=(await request()).invitations
+    controls.forEach(id=>$(id).disabled=false)
     draw()
     $('#load').textContent=''
-    controls.forEach(id=>$(id).disabled=false)
   }catch{
     $('#load').textContent='Could not load invitations. Check your sign-in and refresh.'
     $('#refresh').disabled=false
@@ -190,6 +208,7 @@ function openEdit(row){
   $('#edit [role=alert]').textContent=''
   $('#edit h2').textContent=row?'Edit household':'Add household'
   for(const field of ['household','display','max','lang','notes'])form.elements[field].value=row?.[field]??({max:1,lang:'EN'}[field]||'')
+  form.elements.side.value=row?.side??(side||'Unassigned')
   form.elements.disabled.checked=!!row?.disabled
   edit.showModal()
 }
@@ -229,8 +248,8 @@ $('#followup').onchange=()=>{
   draw()
 }
 function download(template){
-  const data=template?[['Chen','Jamie',1,'EN',''],['Vega','Familia Vega',4,'ES','']]:
-    (Number($('#followup').value)?visible:rows.filter(r=>!r.archived_at)).map(r=>[r.household,r.display,r.max,r.lang,r.notes,state(r),r.disabled?'':link(r),r.sent_at,r.opened_at,r.submitted_at])
+  const data=template?[['Chen','Jamie',1,'EN','','Bride'],['Vega','Familia Vega',4,'ES','','Both']]:
+    visible.map(r=>[r.household,r.display,r.max,r.lang,r.notes,state(r),r.disabled?'':link(r),r.sent_at,r.opened_at,r.submitted_at,r.side])
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([encode(data,template)],{type:'text/csv;charset=utf-8'}))
   a.download=template?'households-template.csv':'invitations.csv'

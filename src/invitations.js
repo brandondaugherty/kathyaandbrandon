@@ -1,10 +1,10 @@
 // Called only inside the existing Cloudflare Access gate.
 const columns = `i.id, COALESCE(i.link_token,i.id) AS token, i.household, i.display,
-  i.max_guests AS max, i.language AS lang, i.notes, i.disabled, i.archived_at, i.revision,
+  i.max_guests AS max, i.language AS lang, i.notes, i.disabled, i.side, i.archived_at, i.revision,
   h.created_at AS submitted_at, a.sent_at, a.opened_at`
 const insert = `INSERT INTO invitations
-  (id, household, household_key, display, max_guests, language, notes, disabled)
-  VALUES (?,?,?,?,?,?,?,?)`
+  (id, household, household_key, display, max_guests, language, notes, disabled, side)
+  VALUES (?,?,?,?,?,?,?,?,COALESCE(?,'Unassigned'))`
 
 export function fields(row) {
   const text = (value, limit, optional=false) => {
@@ -16,10 +16,11 @@ export function fields(row) {
   const household = text(row.household, 60)
   const key = household.normalize('NFKC').replace(/\s+/g, ' ').toLowerCase()
   if (!Number.isInteger(row.max) || row.max < 1 || row.max > 99 ||
-      !['EN','ES'].includes(row.lang) || typeof (row.disabled ?? false) !== 'boolean') {
+      !['EN','ES'].includes(row.lang) || typeof (row.disabled ?? false) !== 'boolean' ||
+      (row.side !== undefined && !['Bride','Groom','Both','Unassigned'].includes(row.side))) {
     throw new Error('Invalid invitation settings')
   }
-  return [household, key, text(row.display,36), row.max, row.lang, text(row.notes ?? '',1000,true), Number(row.disabled ?? false)]
+  return [household, key, text(row.display,36), row.max, row.lang, text(row.notes ?? '',1000,true), Number(row.disabled ?? false), row.side ?? null]
 }
 
 export async function invitations(request, db, json) {
@@ -63,7 +64,7 @@ export async function invitations(request, db, json) {
     }
     values=rows.map(fields)
   } catch {
-    return json({error:'Check the household, display name, language and guest limit.'},400)
+    return json({error:'Check the household, display name, language, side and guest limit.'},400)
   }
 
   try {
@@ -71,7 +72,8 @@ export async function invitations(request, db, json) {
       const {id,revision}=rows[0]
       if(typeof id!=='string'||!Number.isSafeInteger(revision)) return json({error:'Missing invitation or revision.'},400)
       const result=await db.prepare(`UPDATE invitations SET household=?, household_key=?, display=?,
-        max_guests=?, language=?, notes=?, disabled=?, revision=revision+1 WHERE id=? AND revision=? AND archived_at IS NULL`)
+        max_guests=?, language=?, notes=?, disabled=?, side=COALESCE(?,side),
+        revision=revision+1 WHERE id=? AND revision=? AND archived_at IS NULL`)
         .bind(...values[0],id,revision).run()
       if(!result.meta.changes) return json({error:'This invitation changed. Close the editor and refresh.'},409)
       return json({saved:true})
