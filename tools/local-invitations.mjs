@@ -21,14 +21,14 @@ export async function localWorker(persist=false){
     return input+'.'+Buffer.from(sig).toString('base64url')
   }
   const mf=new Miniflare({...convertV4MiniflareOptions({
-    modules:['worker.js','invitations.js'].map(file=>({type:'ESModule',path:root+'src/'+file})),modulesRoot:root,
+    modules:['worker.js','invitations.js','guest-details.js'].map(file=>({type:'ESModule',path:root+'src/'+file})),modulesRoot:root,
     compatibilityDate:'2026-11-30',d1Databases:{DB:'invitation-local-only'},
     bindings:{ACCESS_ISSUER:issuer,ACCESS_AUD:audience},
     outboundService:req=>req.url===issuer+'/cdn-cgi/access/certs'?Response.json({keys:[jwk]}):new Response(null,{status:403}),
     serviceBindings:{ASSETS:async req=>{
       let path=new URL(req.url).pathname
       if(path.endsWith('/'))path+='index.html'
-      if(!/^\/(admin\/(guests|invitations)\/|assets\/|envelope\/|household\/|index\.html$|save-the-date-\w+\.ics$|fonts\.css$)/.test(path))return new Response(null,{status:404})
+      if(!/^\/(admin\/(guests|invitations|details)\/|assets\/|envelope\/|household\/|index\.html$|save-the-date-\w+\.ics$|fonts\.css$)/.test(path))return new Response(null,{status:404})
       try{return new Response(await readFile(root+'public'+path),{headers:{'Content-Type':mime[extname(path)]}})}
       catch{return new Response(null,{status:404})}
     }}
@@ -78,7 +78,8 @@ if(resolve(process.argv[1])===fileURLToPath(import.meta.url)){
       for(const name of ['origin','content-type','x-invitation-event'])if(req.headers[name])headers.set(name,req.headers[name])
       const chunks=[]
       for await(const part of req)chunks.push(part)
-      const response=await mf.dispatchFetch(origin+req.url,{method:req.method,headers,body:chunks.length?Buffer.concat(chunks):undefined})
+      const response=await mf.dispatchFetch(origin+req.url,{method:req.method,headers,redirect:'manual',body:chunks.length?Buffer.concat(chunks):undefined})
+      if(response.headers.has('location'))res.setHeader('Location',response.headers.get('location'))
       res.writeHead(response.status,{'Content-Type':response.headers.get('content-type')||'text/plain','Cache-Control':'no-store','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'})
       res.end(Buffer.from(await response.arrayBuffer()))
     }catch(error){console.error(error);res.writeHead(500).end()}

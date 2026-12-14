@@ -2,11 +2,12 @@
 
 Public bilingual wedding website. Static files live in `public/`.
 
-- `/`: save-the-date landing page
-- `/details/`: original wedding details page, unlinked while being prepared (public, not password-protected)
+- `/` shows the public wedding announcement.
+- `/i/<token>` shows a personalized Save the Date.
+- `/admin/details/` holds the original wedding details page for organizers. The previous `/details/` address returns 404.
 
-Cloudflare Workers: deploy with `npx wrangler deploy`. No build step is needed. Cloudflare Pages: use `public` as the output directory with no build command.
+Deploy with the Cloudflare Worker and Cloudflare Access covering `/admin` and `/admin/*`. Serving the static folder alone skips the organizer sign-in and personalized links.
 
-Preview: `python3 -m http.server 4174 --directory public`
+For a local preview with simulated organizer access, run `node tools/local-invitations.mjs`.
 
 Push updates to this repository’s `main` branch for the connected Cloudflare deployment.

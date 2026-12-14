@@ -21,8 +21,31 @@ try {
   await db.prepare('DELETE FROM households WHERE id=?').bind('invite:'+existing).run()
   await db.prepare('DELETE FROM invitations WHERE id=?').bind(existing).run()
   const origin='http://127.0.0.1:4202'
+  const announcement=await (await mf.dispatchFetch(origin+'/')).text()
+  for(const text of ['We’re getting married','Mexico City, Mexico','More details coming soon.','personal-note','announcement.jpg']){
+    assert.ok(announcement.includes(text),text)
+  }
+  assert.doesNotMatch(announcement,/Seminario|venue-map|calendar-picker|<form\b|household\/form\.js|\.ics/)
   const url=origin+'/admin/api/invitations'
   const headers={'Cf-Access-Jwt-Assertion':await token(),Origin:origin,'Content-Type':'application/json'}
+  for(const path of ['/details','/details/','/details/index.html','/content.js','/assets/venue.jpg']){
+    assert.equal((await mf.dispatchFetch(origin+path)).status,404,path)
+  }
+  const details=origin+'/admin/details'
+  const other={'Cf-Access-Jwt-Assertion':await token('other@example.com')}
+  for(const suffix of ['','/','/index.html','/content.js','/venue.jpg','/kathya-brandon.jpg','/countdown.js','/styles.css','/gothic.css']){
+    assert.equal((await mf.dispatchFetch(details+suffix)).status,403,suffix)
+    assert.equal((await mf.dispatchFetch(details+suffix,{headers:other})).status,403,suffix)
+    const res=await mf.dispatchFetch(details+suffix,{headers,redirect:'manual'})
+    if(!suffix){
+      assert.equal(res.headers.get('location'),details+'/')
+      continue
+    }
+    assert.equal(res.status,200,suffix)
+    assert.equal(res.headers.get('cache-control'),'no-store')
+    if(suffix==='/')assert.match(await res.text(),/Seminario 12/)
+    else await res.body.cancel()
+  }
   async function call(status,method='GET',data,custom=headers){
     const res=await mf.dispatchFetch(url,{method,headers:custom,body:JSON.stringify(data)})
     const body=await res.text()
@@ -64,7 +87,11 @@ try {
   await call(200,'PATCH',{...mark,sent:false})
   assert.equal((await activity(b.id)).sent_at,null)
   await call(200,'PATCH',mark)
-  await page(b.id)
+  const personal=await (await page(b.id)).text()
+  for(const text of ['Save the date','Formal invitation to follow.','Seminario 12','venue-map','calendar-picker','<form id="household-form"','household/form.js','save-the-date.jpg']){
+    assert.ok(personal.includes(text),text)
+  }
+  assert.doesNotMatch(personal,/We’re getting married|personal-note|announcement\.jpg/)
   assert.equal((await open(b.id,'https://example.org')).status,403)
   assert.equal((await activity(b.id)).opened_at,null)
   assert.equal((await open(b.id)).status,204)

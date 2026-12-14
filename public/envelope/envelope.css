@@ -59,6 +59,9 @@ body:not(.opened):not(.dropping) .stage { height:calc(var(--offset) + var(--heig
 #seal-hint { cursor:pointer; margin:0; font:italic 30px/1.4 var(--serif); text-wrap:balance }
 #skip { font:13px Arial,sans-serif }
 #replay { margin:12px auto 28px; color:#e0c9b2; font:italic 17px var(--serif); text-decoration:underline; text-underline-offset:4px; text-decoration-color:#c6a37299 }
+#personal-note { display:none; margin:24px auto 0; width:min(90%,360px); color:#f3dcc1; font:italic 17px/1.35 var(--serif); text-wrap:balance }
+.opened #personal-note { display:block }
+body:has(#personal-note) #replay { margin-top:2px }
 
 /* The card keeps its final width. Reveal only the portion above the pocket base. */
 .letter-card {
@@ -71,8 +74,10 @@ body:not(.opened):not(.dropping) .stage { height:calc(var(--offset) + var(--heig
 .opening .seal img { opacity:0; transform:translate(-40%,-100%) rotate(12deg) scale(1.1) }
 .opening .flap { transform:rotateX(180deg); z-index:1 }
 
+/* Keep the clipping edge below the viewport until the pocket has fallen away. */
+body.opening { overflow:hidden }
+.opening main { min-height:100vh }
 .opening .actions { visibility:hidden }
-.opening:not(.dropping) .stage { min-height:calc(100svh - 64px) }
 .opening .letter-card {
   top:var(--travel);
   transition:top 1.25s ease;
@@ -105,6 +110,8 @@ body:not(.opened):not(.dropping) .stage { height:calc(var(--offset) + var(--heig
   color:var(--wine);
   -webkit-text-stroke:.018em;
 }
+body:has(#personal-note) .save { font-size:clamp(20px,6.2vw,31px); text-wrap:balance }
+body:has(#personal-note) .save:lang(es) { font-size:clamp(24px,7.7vw,38px) }
 #names { margin:0; font:400 clamp(44px,12vw,64px)/1.08 'Pirata One',Georgia,serif; color:var(--wine); outline:none }
 #names span { display:block; font:italic .64em/1.1 var(--serif); margin:3px 0 }
 .offering {
@@ -180,7 +187,7 @@ html { scroll-padding-top:64px }
   --frame:35%;
   --link:clamp(4px, .45vw, 7px);
 }
-:is(.dropping,.opened) .gallery { display:block }
+.opened .gallery { display:block }
 .hanger {
   position:absolute; top:0; width:var(--frame);
   height:var(--level); container-type:inline-size; transform:translateX(-50%);
@@ -241,6 +248,8 @@ html { scroll-padding-top:64px }
 .hanger:nth-child(4) { --ratio:.708 }
 .hanger:nth-child(4) .crop { inset:15% 11% }
 @media (min-width:960px) and (min-height:540px) {
+  /* Only the fixed side portraits can descend alongside the moving envelope. */
+  .dropping .gallery { display:block }
   .gallery { position:fixed; inset:64px 0 0; z-index:3; --side:calc(50vw - 255px) }
   .hanger { width:min(calc(var(--side) * .42),26svh,236px) }
   .hanger:nth-child(1) { left:calc(var(--side) * .33); width:min(calc(var(--side) * .42),23svh,223px) }
@@ -259,6 +268,11 @@ html { scroll-padding-top:64px }
   .gallery { border-top:1px solid #c5985566 }
 }
 @media (prefers-reduced-motion:no-preference) {
+  .opened[data-gallery] :is(#personal-note,#replay) { animation:letter-footer .55s ease-out both }
+  .opened[data-gallery] #personal-note + #replay { animation-delay:.1s }
+  @media (max-width:959.98px), (max-height:539.98px) {
+    .opened[data-gallery] .gallery { animation:letter-footer .55s ease-out both }
+  }
   [data-gallery] .gallery:not(.waiting) .hanger { animation:lower 1.25s cubic-bezier(.25,.65,.24,1) var(--delay) both }
   .hanger:nth-child(1) { --period:7.8s; --arc:.48deg }
   .hanger:nth-child(2) { --period:6.7s; --arc:-.65deg }
@@ -270,6 +284,10 @@ html { scroll-padding-top:64px }
       sway var(--settle) ease-in-out var(--delay) both,
       gentle-sway var(--period) ease-in-out calc(var(--delay) + var(--settle)) infinite;
   }
+}
+@keyframes letter-footer {
+  from { opacity:0; transform:translateY(6px) }
+  to { opacity:1; transform:translateY(0) }
 }
 @keyframes lower {
   from { translate:0 -180% }

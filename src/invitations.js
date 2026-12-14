@@ -1,3 +1,5 @@
+import {venue,controls} from './guest-details.js'
+
 // Called only inside the existing Cloudflare Access gate.
 const columns = `i.id, COALESCE(i.link_token,i.id) AS token, i.household, i.display,
   i.max_guests AS max, i.language AS lang, i.notes, i.disabled, i.side, i.archived_at, i.revision,
@@ -137,7 +139,23 @@ export async function invitationPage(request,env){
   if(!row)return new Response('This link is unavailable. Please contact Kathya or Brandon.\nEste enlace no está disponible. Escríbele a Kathya o a Brandon.',{status:404,headers})
   const page=await env.ASSETS.fetch(new Request(url.origin+'/'))
   if(!page.ok)throw Error('Invitation template unavailable')
+  const content=value=>({element(el){el.setAttribute('content',value)}})
+  const text=value=>({element(el){el.setInnerContent(value)}})
   const response=new HTMLRewriter()
+    .on('head title',text('Kathya & Brandon — A letter for you'))
+    .on('meta[name="description"]',content('Save the date for Kathya and Brandon. October 24, 2027 at Seminario 12, Mexico City.'))
+    .on('meta[property="og:title"]',content('Kathya & Brandon · Save the date'))
+    .on('meta[property="og:image"]',content('https://wedding.archiveofgreed.cc/assets/save-the-date.jpg'))
+    .on('meta[property="og:image:alt"]',content('Kathya and Brandon’s sealed save-the-date for October 24, 2027 in Mexico City'))
+    .on('head',{element(el){el.append('<script src="/household/form.js" defer></script>',{html:true})}})
+    .on('.letter-card',{element(el){el.setAttribute('aria-label','Save the date')}})
+    .on('#open',{element(el){el.setAttribute('aria-label','Open our save-the-date')}})
+    .on('#save',text('Save the date'))
+    .on('#welcome',text('We’re gathering our favorite people for a day of love, family, and everything that comes next.'))
+    .on('#invitation',text('Formal invitation to follow.'))
+    .on('#city',{element(el){el.before(venue,{html:true})}})
+    .on('#countdown',{element(el){el.before(controls,{html:true})}})
+    .on('#personal-note',{element(el){el.remove()}})
     .on('#recipient em',{element(el){el.setInnerContent(row.display)}})
     .on('#recipient',{element(el){
       el.removeAttribute('hidden')

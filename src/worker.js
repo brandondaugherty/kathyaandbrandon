@@ -101,9 +101,11 @@ async function route(request,env){
   const url=new URL(request.url);
   let path;try{path=decodeURIComponent(url.pathname).toLowerCase();}catch{return json({error:'Invalid URL'},400);}
   if(path.startsWith('/i/'))return invitationPage(request,env);
+  if(path==='/details'||path.startsWith('/details/'))return new Response('Not found',{status:404,headers});
   if(path==='/admin'||path==='/admin/')return Response.redirect(url.origin+'/admin/guests/',302);
   if(path.startsWith('/admin/')){
     if(!await authorize(request,env))return new Response('Sign in through the protected dashboard address. Access is restricted to the wedding organizers.',{status:403,headers});
+    if(path==='/admin/details')return Response.redirect(url.origin+'/admin/details/'+url.search,302);
     if(path==="/admin/api/invitations")return invitations(request,env.DB,json);
     if(path==='/admin/api/guests' && request.method==='PATCH')return editResponse(request,env.DB);
     if(request.method!=='GET')return json({error:'Method not allowed'},405);
