@@ -1,4 +1,15 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Guest households · K & B</title><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/admin/guests/style.css"><script src="/admin/guests/dashboard.js" defer></script></head><body><main><header><p>KATHYA & BRANDON · PRIVATE DASHBOARD</p><h1>Our guest households</h1><p>Mailing addresses, dietary needs, and notes for our celebration.</p><a href="/cdn-cgi/access/logout">Sign out</a></header><nav><a class="button" href="/admin/invitations/">Manage invitations</a><a class="button" href="/admin/api/export">Download CSV</a><button id="refresh">Refresh responses</button></nav><label for="search">Find a household</label><input id="search" type="search" placeholder="Search names, email, address, or notes"><p id="status" role="status">Loading responses…</p><div id="households"></div><p class="footnote">One submission per household. These are contact details, not RSVPs. Keep downloaded files private.</p></main>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Guest households · K & B</title><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/admin/guests/style.css"><script src="/admin/guests/dashboard.js" defer></script></head><body><main><header><p>KATHYA & BRANDON · PRIVATE DASHBOARD</p><h1>Our guest households</h1><p>Mailing addresses, dietary needs, and notes for our celebration.</p><a href="/cdn-cgi/access/logout">Sign out</a></header><nav><a class="button" href="/admin/invitations/">Manage invitations</a><a class="button" href="/admin/api/export">Download current CSV</a><button id="refresh">Refresh responses</button></nav>
+<div class="filters">
+<label for="search">Find a household<input id="search" type="search" placeholder="Search names, email, address, or notes"></label>
+<label for="filter">Show responses<select id="filter"><option value="current">Current</option><option value="archived">Archived</option></select></label>
+</div>
+<p id="status" role="status">Loading responses…</p><div id="households"></div><p class="footnote">One submission per household. These are contact details, not RSVPs. Keep downloaded files private.</p></main>
+<dialog id="archive" aria-labelledby="archive-title" aria-describedby="archive-description">
+<header><p>ORGANIZER ONLY</p><h2 id="archive-title"></h2></header>
+<p id="archive-description"></p>
+<footer><p role="alert"></p><button id="archive-cancel" autofocus>Cancel</button>
+<button id="archive-confirm"></button></footer>
+</dialog>
 <dialog id="editor" aria-labelledby="edit-title">
 <form autocomplete="off">
 <header><p>ORGANIZER ONLY</p><h2 id="edit-title">Edit response</h2>

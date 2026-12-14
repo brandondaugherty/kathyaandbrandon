@@ -3,7 +3,7 @@
 D1 database and schema were created by the owner. The Access team and application audience are configured in `wrangler.jsonc`. Production verification is required after the Git deployment.
 
 1. Create a Cloudflare D1 database named `wedding-households`. Add its binding to `wrangler.jsonc` under `d1_databases` with `binding: "DB"`, `database_name: "wedding-households"`, its real `database_id`, and `migrations_dir: "migrations"`.
-2. Back up existing records and check the applied migrations before a production release. Apply any outstanding migrations in order through `0007_invitation_side.sql` before deploying the Worker. Never run remote migrations during local review.
+2. Back up existing records and check the applied migrations before a production release. Apply any outstanding migrations in order through `0008_response_archive.sql` before deploying the Worker. Never run remote migrations during local review.
 3. Create a Cloudflare Access self-hosted application for the site's `/admin` and `/admin/*` paths. Include the custom hostname and workers.dev hostname if both are used for the dashboard. Use Passkeys with email one-time PIN as a backup and an Allow policy with only `signaturre@gmail.com`.
 4. Set `ACCESS_ISSUER` in Wrangler vars to the exact team URL, e.g. `https://TEAM.cloudflareaccess.com` (no trailing slash), and `ACCESS_AUD` to the application's Audience tag. These identifiers are not secrets. The Worker independently verifies signed tokens and the allowed email; a missing policy or alternate hostname cannot expose records.
 5. Install dependencies and generate a package lock with npm; run `npm test`, then `npm run dev` for local Worker testing. Plain static preview does not support submissions or authentication.
@@ -35,7 +35,7 @@ no submission form. An invitation allows one primary guest and up to the
 remaining number of names. Access is by possession of the link. Guests do
 not need accounts. Reopening a submitted link shows confirmation only.
 Disabling a link blocks new submissions without deleting any saved response.
-All seven migrations are required before deploying the new Worker.
+All eight migrations are required before deploying the new Worker.
 
 Side is visible only to organizers. Choose Bride, Groom, Both or Unassigned
 when adding or editing a household. Older spreadsheets and blank side cells
@@ -70,6 +70,12 @@ prior link and disabled setting. Archived labels remain reserved to avoid
 duplicates on import. No records are deleted.
 
 ## Organizer corrections and follow-up
+
+Use Archive response to hide a submission from Current and the response CSV.
+The invitation keeps its link and Submitted status. The guest form stays closed.
+Choose Archived under Show responses, then Restore response to bring it back.
+If the invitation is also archived, restore the household in Manage invitations
+first. Restoring a household preserves any separate response archive.
 
 Open View response on a submitted invitation, or use View responses, then
 Edit response. Enter one additional guest per line. The original submission

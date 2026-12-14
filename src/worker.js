@@ -58,6 +58,20 @@ async function readResponseBody(request){
   return new Blob(chunks).text();
 }
 
+async function setResponseArchive(db,id,revision,action){
+  const archive=Number(action==='archive');
+  // A household archive takes precedence. Keep the response's own state on restore.
+  const result=await db.prepare(`UPDATE households SET
+    response_archived_at=CASE WHEN ? THEN strftime('%Y-%m-%dT%H:%M:%fZ','now') END,
+    revision=revision+1
+    WHERE id=? AND revision=? AND (response_archived_at IS NULL)=?
+    AND (id NOT LIKE 'invite:%' OR EXISTS (
+      SELECT 1 FROM invitations i WHERE i.id=substr(households.id,8) AND i.archived_at IS NULL
+    ))`).bind(archive,id,revision,archive).run();
+  if(!result.meta.changes)return json({error:'The response or invitation changed. Close this window and refresh responses.'},409);
+  return json({saved:true});
+}
+
 async function editResponse(request,db){
   if(request.headers.get('Origin')!==new URL(request.url).origin)return json({error:'Invalid origin'},403);
   if(request.headers.get('Content-Type')?.split(';')[0].trim()!=='application/json')return json({error:'JSON required'},415);
@@ -70,8 +84,12 @@ async function editResponse(request,db){
     const data=JSON.parse(body);
     id=data.id;
     revision=data.revision;
-    if(typeof id!=='string'||!id||!Number.isSafeInteger(revision)||
-       keys.some(key=>typeof data[key]!=='string'||data[key].includes('\0')))throw Error();
+    if(typeof id!=='string'||!id||!Number.isSafeInteger(revision))throw Error();
+    if(data.action!==undefined){
+      if(!['archive','restore'].includes(data.action))return json({error:'Invalid response action'},400);
+      return setResponseArchive(db,id,revision,data.action);
+    }
+    if(keys.some(key=>typeof data[key]!=='string'||data[key].includes('\0')))throw Error();
     values=responseFields(data);
     if(id.startsWith('invite:')){
       const names=values.members.split(/\r\n?|\n/).map(s=>s.trim()).filter(Boolean);
@@ -84,7 +102,7 @@ async function editResponse(request,db){
   // Older standalone responses have no associated invitation.
   const result=await db.prepare(`UPDATE households SET ${keys.map(k=>k+'=?').join(',')},
     revision=revision+1,edited_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
-    WHERE id=? AND revision=? AND (id NOT LIKE 'invite:%' OR EXISTS (
+    WHERE id=? AND revision=? AND response_archived_at IS NULL AND (id NOT LIKE 'invite:%' OR EXISTS (
       SELECT 1 FROM invitations i WHERE i.id=substr(households.id,8)
       AND i.archived_at IS NULL AND i.max_guests>=?
     ))`).bind(...keys.map(k=>values[k]),id,revision,count??1).run();
@@ -115,7 +133,7 @@ async function route(request,env){
       const result=await env.DB.prepare(`SELECT h.*,i.archived_at,i.max_guests,i.side FROM households h
         LEFT JOIN invitations i ON i.id=substr(h.id,8) AND h.id LIKE 'invite:%'
         ORDER BY h.created_at DESC`).all();
-      if(path.endsWith('/export'))return new Response(csv(result.results.filter(row=>!row.archived_at)),{headers:{...headers,'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="wedding-households.csv"'}});
+      if(path.endsWith('/export'))return new Response(csv(result.results.filter(row=>!row.archived_at&&!row.response_archived_at)),{headers:{...headers,'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="wedding-households.csv"'}});
       return json({households:result.results});
     }
     const response=await env.ASSETS.fetch(request);
