@@ -1,1 +1,28 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Guest households · K & B</title><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/admin/guests/style.css"><script src="/admin/guests/dashboard.js" defer></script></head><body><main><header><p>KATHYA & BRANDON · PRIVATE DASHBOARD</p><h1>Our guest households</h1><p>Mailing addresses, dietary needs, and notes for our celebration.</p><a href="/cdn-cgi/access/logout">Sign out</a></header><nav><a class="button" href="/admin/api/export">Download CSV</a><button id="refresh">Refresh responses</button></nav><label for="search">Find a household</label><input id="search" type="search" placeholder="Search names, email, address, or notes"><p id="status" role="status">Loading responses…</p><div id="households"></div><p class="footnote">One submission per household. These are contact details, not RSVPs. Keep downloaded files private.</p></main></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Guest households · K & B</title><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/admin/guests/style.css"><script src="/admin/guests/dashboard.js" defer></script></head><body><main><header><p>KATHYA & BRANDON · PRIVATE DASHBOARD</p><h1>Our guest households</h1><p>Mailing addresses, dietary needs, and notes for our celebration.</p><a href="/cdn-cgi/access/logout">Sign out</a></header><nav><a class="button" href="/admin/invitations/">Manage invitations</a><a class="button" href="/admin/api/export">Download CSV</a><button id="refresh">Refresh responses</button></nav><label for="search">Find a household</label><input id="search" type="search" placeholder="Search names, email, address, or notes"><p id="status" role="status">Loading responses…</p><div id="households"></div><p class="footnote">One submission per household. These are contact details, not RSVPs. Keep downloaded files private.</p></main>
+<dialog id="editor" aria-labelledby="edit-title">
+<form autocomplete="off">
+<header><p>ORGANIZER ONLY</p><h2 id="edit-title">Edit response</h2>
+<p id="identity" class="value"></p></header>
+<p class="footnote">Required fields are marked *. These edits won’t change the envelope, send a message or reopen the form.</p>
+<div class="pair">
+<label>Full name *<input name="fullName" required maxlength="120"></label>
+<label>Email address *<input type="email" name="email" required maxlength="254"></label>
+</div>
+<label id="members-label">Other household members
+<span id="limit" class="footnote"></span>
+<textarea name="members" rows="2" maxlength="12000" aria-describedby="limit"></textarea></label>
+<h3>Mailing address</h3>
+<label>Street address *<input name="street" required maxlength="200"></label>
+<div class="pair">
+<label>Apartment or unit<input name="apartment" maxlength="120"></label>
+<label>City or town *<input name="city" required maxlength="100"></label>
+<label>State, region or province<input name="region" maxlength="100"></label>
+<label>Postal code<input name="postal" maxlength="24"></label>
+</div>
+<label>Country *<input name="country" required maxlength="100"></label>
+<h3>Notes</h3>
+<label>Dietary needs or allergies<textarea name="diet" rows="2" maxlength="1500"></textarea></label>
+<label>Other notes<textarea name="other" rows="2" maxlength="1500"></textarea></label>
+<footer><p role="alert"></p><button type="button" id="cancel">Cancel</button>
+<button type="submit">Save changes</button></footer>
+</form></dialog></body></html>

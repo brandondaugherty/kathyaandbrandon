@@ -1,4 +1,5 @@
-const limits = {fullName:120,email:254,members:500,country:100,street:200,apartment:120,city:100,region:100,postal:24,diet:1500,other:1500};
+import {invitations,invitationPage} from "./invitations.js"
+const limits = {fullName:120,email:254,members:12000,country:100,street:200,apartment:120,city:100,region:100,postal:24,diet:1500,other:1500};
 const required = ['fullName','email','country','street','city'];
 const headers = {'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 const json = (data,status=200)=>Response.json(data,{status,headers});
@@ -28,7 +29,10 @@ export async function authorize(request,env,fetcher=fetch) {
 export function validate(data){
   if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Invalid submission');
   if(!/^[a-f0-9-]{36}$/i.test(data.id||''))throw new Error('Invalid submission ID');
-  const clean={id:data.id};
+  return {id:data.id,...responseFields(data)};
+}
+function responseFields(data){
+  const clean={};
   for(const [key,max] of Object.entries(limits)){
     if(data[key]!==undefined&&typeof data[key]!=='string')throw new Error('Invalid field');
     clean[key]=(data[key]||'').trim();
@@ -38,23 +42,78 @@ export function validate(data){
   clean.email=clean.email.toLowerCase();
   return clean;
 }
+// Bound JSON input even when the request has no Content-Length.
+async function readResponseBody(request){
+  const reader=request.body?.getReader();
+  if(!reader)return json({error:'Missing body'},400);
+  let size=0;
+  const chunks=[];
+  for(;;){
+    const {done,value}=await reader.read();
+    if(done)break;
+    size+=value.length;
+    if(size>64000){await reader.cancel();return json({error:'Submission too large'},413);}
+    chunks.push(value);
+  }
+  return new Blob(chunks).text();
+}
+
+async function editResponse(request,db){
+  if(request.headers.get('Origin')!==new URL(request.url).origin)return json({error:'Invalid origin'},403);
+  if(request.headers.get('Content-Type')?.split(';')[0].trim()!=='application/json')return json({error:'JSON required'},415);
+  if(!db)return json({error:'Database not configured'},503);
+  const body=await readResponseBody(request);
+  if(body instanceof Response)return body;
+  const keys=Object.keys(limits);
+  let id,revision,values,count;
+  try{
+    const data=JSON.parse(body);
+    id=data.id;
+    revision=data.revision;
+    if(typeof id!=='string'||!id||!Number.isSafeInteger(revision)||
+       keys.some(key=>typeof data[key]!=='string'||data[key].includes('\0')))throw Error();
+    values=responseFields(data);
+    if(id.startsWith('invite:')){
+      const names=values.members.split(/\r\n?|\n/).map(s=>s.trim()).filter(Boolean);
+      if(names.some(n=>n.length>120))return json({error:'Use at most 120 characters per additional guest.'},400);
+      values.members=names.join('\n');
+      count=1+names.length;
+    }
+  }catch{return json({error:'Check all required fields, lengths and email address.'},400);}
+  // Check the current limit and archive status in the same write as the revision.
+  // Older standalone responses have no associated invitation.
+  const result=await db.prepare(`UPDATE households SET ${keys.map(k=>k+'=?').join(',')},
+    revision=revision+1,edited_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+    WHERE id=? AND revision=? AND (id NOT LIKE 'invite:%' OR EXISTS (
+      SELECT 1 FROM invitations i WHERE i.id=substr(households.id,8)
+      AND i.archived_at IS NULL AND i.max_guests>=?
+    ))`).bind(...keys.map(k=>values[k]),id,revision,count??1).run();
+  if(!result.meta.changes)return json({error:'The response or invitation changed. Copy your edits, then close and refresh to check the latest details and guest limit.'},409);
+  return json({saved:true});
+}
+
 export function csv(rows){
-  const columns=['created_at',...Object.keys(limits)];
+  const columns=['created_at','household_name',...Object.keys(limits)];
   const cell=v=>'"'+String(v??'').replace(/^[\s]*[=+@-]/,m=>"'"+m).replace(/"/g,'""')+'"';
   return '\uFEFF'+[columns,...rows.map(r=>columns.map(k=>r[k]))].map(row=>row.map(cell).join(',')).join('\r\n');
 }
 async function route(request,env){
   const url=new URL(request.url);
   let path;try{path=decodeURIComponent(url.pathname).toLowerCase();}catch{return json({error:'Invalid URL'},400);}
+  if(path.startsWith('/i/'))return invitationPage(request,env);
   if(path==='/admin'||path==='/admin/')return Response.redirect(url.origin+'/admin/guests/',302);
   if(path.startsWith('/admin/')){
     if(!await authorize(request,env))return new Response('Sign in through the protected dashboard address. Access is restricted to the wedding organizers.',{status:403,headers});
+    if(path==="/admin/api/invitations")return invitations(request,env.DB,json);
+    if(path==='/admin/api/guests' && request.method==='PATCH')return editResponse(request,env.DB);
     if(request.method!=='GET')return json({error:'Method not allowed'},405);
     if(path.startsWith('/admin/api/')){
       if(!env.DB)return json({error:'Database not configured'},503);
       if(path!=='/admin/api/guests'&&path!=='/admin/api/export')return json({error:'Not found'},404);
-      const result=await env.DB.prepare('SELECT * FROM households ORDER BY created_at DESC').all();
-      if(path.endsWith('/export'))return new Response(csv(result.results),{headers:{...headers,'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="wedding-households.csv"'}});
+      const result=await env.DB.prepare(`SELECT h.*,i.archived_at,i.max_guests FROM households h
+        LEFT JOIN invitations i ON i.id=substr(h.id,8) AND h.id LIKE 'invite:%'
+        ORDER BY h.created_at DESC`).all();
+      if(path.endsWith('/export'))return new Response(csv(result.results.filter(row=>!row.archived_at)),{headers:{...headers,'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="wedding-households.csv"'}});
       return json({households:result.results});
     }
     const response=await env.ASSETS.fetch(request);
@@ -65,13 +124,26 @@ async function route(request,env){
     if(request.headers.get('Origin')!==url.origin)return json({error:'Invalid origin'},403);
     if(!request.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'JSON required'},415);
     if(!env.DB)return json({error:'Submissions are not available yet. Please try again later.'},503);
-    // Bound the stream before parsing; Content-Length alone is not trustworthy.
-    const reader=request.body?.getReader();if(!reader)return json({error:'Missing body'},400);
-    let size=0,chunks=[];while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>20000){await reader.cancel();return json({error:'Submission too large'},413);}chunks.push(value);}
-    let record;try{const data=JSON.parse(await new Blob(chunks).text());if(data.website)return json({error:'Unable to accept submission'},400);record=validate(data);}catch{return json({error:'Please check your details and try again.'},400);}
-    const keys=Object.keys(record);
-    await env.DB.prepare(`INSERT INTO households (${keys.join(',')}) VALUES (${keys.map(()=>'?').join(',')}) ON CONFLICT(id) DO NOTHING`).bind(...Object.values(record)).run();
-    return json({saved:true},201);
+    const body=await readResponseBody(request);
+    if(body instanceof Response)return body;
+    let record,id,count;
+    try {
+      const data=JSON.parse(body);
+      id=data.invitation;
+      if(data.website || data.members!==undefined || !Array.isArray(data.guests) ||
+         data.guests.length>98 || data.guests.some(name=>typeof name!=='string'||!name.trim()||name.length>120||/[\r\n\0]/.test(name)))throw Error();
+      count=1+data.guests.length;
+      record=validate({...data,id,members:data.guests.map(name=>name.trim()).join('\n')});
+    }catch{return json({error:'Please check your details and invitation.'},400);}
+    const keys=Object.keys(record).filter(k=>k!=='id');
+    // Evaluate permission and capacity at write time, even if the form was already open.
+    const result=await env.DB.prepare(`INSERT INTO households (id,household_name,${keys.join(',')})
+      SELECT 'invite:'||id,household,${keys.map(()=>'?').join(',')} FROM invitations
+      WHERE COALESCE(link_token,id)=? AND archived_at IS NULL AND disabled=0 AND max_guests>=? ON CONFLICT(id) DO NOTHING`)
+      .bind(...keys.map(k=>record[k]),id,count).run();
+    if(result.meta.changes)return json({saved:true},201);
+    const prior=await env.DB.prepare("SELECT 1 FROM invitations i JOIN households h ON h.id='invite:'||i.id WHERE COALESCE(i.link_token,i.id)=? AND i.archived_at IS NULL AND i.disabled=0 AND i.max_guests>=?").bind(id,count).first();
+    return prior?json({saved:true}):json({error:'Check your invitation with Kathya or Brandon.'},403);
   }
   if(path.startsWith('/api/'))return json({error:'Not found'},404);
   return env.ASSETS.fetch(request);

@@ -1,7 +1,8 @@
 (()=>{const body=document.body,card=document.querySelector('.letter-card'),open=document.getElementById('open'),replay=document.getElementById('replay');let timers=[],autoTimer=null,lang='en';const reduced=matchMedia('(prefers-reduced-motion: reduce)');const t={en:{title:'Something beautiful<br>is on its way.',subtitle:'A little letter. A day to remember.',save:'Save the date',date:'Sunday, October 24, 2027',city:'Mexico City, Mexico',download:'Download calendar file',welcome:'We’re gathering our favorite people for a day of love, family, and everything that comes next.',invitation:'Formal invitation to follow.',calendar:'Add to calendar',open:'Open our invitation',skip:'Skip animation',replay:'Replay envelope'},es:{title:'Algo hermoso<br>está por llegar.',subtitle:'Una pequeña carta. Un día para recordar.',save:'Reserva la fecha',date:'Domingo, 24 de octubre de 2027',city:'Ciudad de México, México',download:'Descargar archivo de calendario',welcome:'Reuniremos a nuestras personas favoritas para celebrar el amor, la familia y todo lo que está por venir.',invitation:'La invitación formal llegará más adelante.',calendar:'Agregar al calendario',open:'Abrir nuestra invitación',skip:'Saltar animación',replay:'Volver a abrir el sobre'}};
 const song = document.getElementById('song');
 const music = document.getElementById('music');
-let quiet = false;
+const preview = new URLSearchParams(location.search).get('preview');
+let quiet = !!preview;
 let needsTap = false;
 song.volume = 0.45;
 
@@ -147,7 +148,7 @@ open.disabled=true;body.classList.add('opening');
     prepareGallery();
     timers.push(setTimeout(finish,1450));
   },1800));
-}function reset(){clear();gallery.inert=true;revealGallery();delete body.dataset.gallery;body.className='';song.pause();song.currentTime=0;musicLabel();card.inert=true;open.disabled=false;replay.hidden=true;open.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});armAutoOpen();}function armAutoOpen(){clearTimeout(autoTimer);if(!document.hidden&&!body.classList.contains('opening')&&!body.classList.contains('opened'))autoTimer=setTimeout(start,6000);}document.addEventListener('visibilitychange',()=>{clearTimeout(autoTimer);if(!document.hidden)armAutoOpen();});open.addEventListener('click',start);document.getElementById('seal-hint').addEventListener('click',start);document.getElementById('skip').addEventListener('click',finish);replay.addEventListener('click',reset);
+}function reset(){clear();gallery.inert=true;revealGallery();delete body.dataset.gallery;body.className='';song.pause();song.currentTime=0;musicLabel();card.inert=true;open.disabled=false;replay.hidden=true;open.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});armAutoOpen();}function armAutoOpen(){if(preview)return;clearTimeout(autoTimer);if(!document.hidden&&!body.classList.contains('opening')&&!body.classList.contains('opened'))autoTimer=setTimeout(start,6000);}document.addEventListener('visibilitychange',()=>{clearTimeout(autoTimer);if(!document.hidden)armAutoOpen();});open.addEventListener('click',start);document.getElementById('seal-hint').addEventListener('click',start);document.getElementById('skip').addEventListener('click',finish);replay.addEventListener('click',reset);
  document.getElementById('header-replay').addEventListener('click',reset);
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>language(b.dataset.lang)));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!body.classList.contains('opened'))finish();});reduced.addEventListener('change',()=>{if(reduced.matches&&body.classList.contains('opening'))finish();});
 const household = document.querySelector('details.household');

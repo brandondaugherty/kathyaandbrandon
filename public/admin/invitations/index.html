@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invitation studio · Kathya &amp; Brandon</title>
+<link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/admin/guests/style.css"><link rel="stylesheet" href="/admin/invitations/dashboard.css">
+<meta name="robots" content="noindex,nofollow"><script type="module" src="/admin/invitations/dashboard.js"></script></head>
+<body><main>
+<header><p>KATHYA &amp; BRANDON &nbsp; / &nbsp; OCT 24, 2027</p>
+<h1>Invitations</h1><a href="/admin/guests/">View responses →</a></header>
+<aside>One response per invitation. Anyone with the link can submit. Share it privately.</aside>
+<details class="guide"><summary>What do the statuses mean?</summary>
+<p><b>Unsent</b> · Ready to share. Copying a link or message doesn’t mark it sent.</p>
+<p><b>Sent</b> · You marked the link sent. No opening has been recorded yet.</p>
+<p><b>Opened</b> · Someone used the link and interacted with the invitation. Details are still pending.</p>
+<p><b>Submitted</b> · Details were saved. The link now shows confirmation.</p>
+<p><b>Disabled</b> · The link is turned off. Any saved response is kept.</p>
+<p><b>Archived</b> · Hidden from current lists and CSV exports. The link is off. Select Archived to view or restore the household.</p>
+<p><b>Follow-up</b> · Waiting at least 7 or 14 days for details, starting when you marked the link sent. If there’s no sent date, the first open counts instead. No reminders are sent.</p>
+<p>Use Refresh for the latest activity. Times are local. Previews don’t count. These statuses don’t confirm delivery, identity or attendance.</p></details>
+<div id="stats" aria-label="Filter by invitation status"></div><p id="capacity"></p><p id="load" role="status">Loading invitations…</p>
+<nav><input type="search" placeholder="Find a household" aria-label="Find a household">
+<select id="status" aria-label="Filter by status"><option>Current invitations</option><option>Unsent</option><option>Sent</option><option>Opened</option><option>Submitted</option><option>Disabled</option><option>Archived</option></select>
+<select id="followup" aria-label="Follow-up"><option value="0">Follow-up · All</option><option value="7">Follow-up · 7+ days</option><option value="14">Follow-up · 14+ days</option></select>
+<button id="refresh">Refresh</button><button id="import">Import CSV</button><button id="export">Export CSV</button><button class="primary" id="add">+ Add household</button></nav>
+<p id="matches" role="status" hidden></p>
+<div id="sheet"><table><thead><tr><th>Household</th><th>On the envelope</th><th>Max guests</th><th>Language</th><th>Status</th><th>Preview</th><th>Invitation</th></tr></thead><tbody></tbody></table></div>
+<p id="notice" role="status"></p>
+<footer>Click a household to edit its invitation. Guest limits include the recipient. Keep links and exported files private. <a href="/cdn-cgi/access/logout">Sign out</a></footer>
+</main>
+<dialog id="edit"><form><h2>Household</h2>
+<label>Household name<input name="household" maxlength="60" required></label>
+<label>On the envelope<input name="display" maxlength="36" required></label>
+<label>Maximum guests, including the recipient<input name="max" type="number" min="1" max="99" required></label>
+<label>Language <select name="lang"><option>EN</option><option>ES</option></select></label>
+<label>Private notes<input maxlength="1000" name="notes"></label>
+<label><input type="checkbox" name="disabled"> Disable invitation link</label>
+<nav><button type="button" class="cancel">Cancel</button><button class="primary">Save invitation</button></nav><p role="alert"></p></form></dialog>
+<dialog id="csv"><h2>Import households</h2><p>Up to 500 households per import. <button id="template">Download template</button></p>
+<input type="file" accept=".csv" aria-label="CSV file"><pre></pre>
+<nav><button class="cancel">Cancel</button><button id="confirm" class="primary" disabled>Import</button></nav><p role="alert"></p></dialog>
+<dialog id="archive" aria-labelledby="archive-title"><h2 id="archive-title"></h2>
+<p></p>
+<nav><button class="cancel" autofocus>Cancel</button><button class="primary"></button></nav><p role="alert"></p></dialog>
+<dialog id="replace"><h2>Regenerate link?</h2>
+<p>The current link for <strong></strong> will stop working immediately, even in an open form.</p>
+<p>Any saved response, activity and disabled status will stay with the household. Share the replacement link privately.</p>
+<nav><button class="cancel" autofocus>Cancel</button><button class="primary">Regenerate link</button></nav><p role="alert"></p></dialog>
+<dialog id="manual-copy"><h2>Copy invitation</h2><textarea readonly rows="12" aria-label="Invitation to copy"></textarea><button class="cancel">Done</button></dialog>
+</body></html>

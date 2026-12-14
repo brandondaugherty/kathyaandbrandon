@@ -24,3 +24,17 @@ textarea{resize:vertical}input:focus,textarea:focus{outline:2px solid #733b3f;ou
 @media(max-width:600px){.letter-card{padding:9px}.card-inner{padding:30px 16px}.form-intro h3{font-size:30px}.field-pair{grid-template-columns:1fr;gap:0}.draft-banner{margin:0 16px 18px;font-size:13px}.form-kicker{font-size:9px}.household-section{margin-top:32px}}
 
 body:not(.opened) .household-section{visibility:hidden}#form-error{color:#810d1b;font:16px/1.5 Georgia,serif}.submit-household:disabled{opacity:.65;cursor:wait}
+
+.household[hidden],#household-form [hidden],#household-form[hidden]{display:none}
+body:has(#recipient:not([hidden])){--offset:clamp(120px,(100svh - var(--height) - 184px)/2,255px)}
+#recipient{position:absolute;top:calc(var(--offset) - 16px);transform:translateY(-100%);width:100%;text-align:center;transition:opacity .24s}
+#recipient small{font:11px Arial;letter-spacing:3px;text-transform:uppercase;color:#edcc9b}
+#recipient em{display:block;font:italic clamp(24px,7vw,42px)/1.05 var(--serif);margin:8px auto;overflow-wrap:anywhere}
+.opening #recipient,.opened #recipient{opacity:0;pointer-events:none}
+#guests button{font-size:16px;color:#580f1d;text-decoration:underline;padding-inline:0}
+#guests input{width:100%}
+#form-success{font-size:20px;line-height:1.5}
+body:has(#recipient.long-name){--offset:clamp(162px,(100svh - var(--height) - 184px)/2,255px)}
+#recipient.long-name em{font-size:clamp(21px,5.5vw,32px)}
+#preview-bar{position:sticky;top:0;z-index:100;background:#f5e8d4;color:#481522;text-align:center;padding:9px;font:15px Georgia,serif}
+body:has(#preview-bar) .household{scroll-margin-top:52px}

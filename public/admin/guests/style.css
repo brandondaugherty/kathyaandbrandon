@@ -1,1 +1,21 @@
 *{box-sizing:border-box}body{margin:0;background:#281c19;color:#ecdcca;font:17px/1.5 Georgia,serif}main{max-width:1000px;margin:50px auto;padding:0 24px}header{border-bottom:1px solid #a57038;padding-bottom:24px}header>p:first-child{font:12px Arial,sans-serif;letter-spacing:2px;color:#bc9b6b}h1{font:48px 'Pirata One',Georgia,serif;margin:12px 0}a{color:#ead4af}nav{display:flex;gap:16px;margin:24px 0;flex-wrap:wrap}.button,button{background:#51060f;border:1px solid #b68e64;padding:12px 18px;color:#fff0dc;font:16px Georgia,serif;text-decoration:none;cursor:pointer}label{display:block}input{width:100%;padding:14px;margin-top:8px;font:17px Georgia,serif;border:1px solid #b68e64;background:#fff7e9;color:#40291e}article{background:#ede0c9;color:#4d2c1c;padding:26px;margin:20px 0;border:1px solid #b68e64}h2{font:32px 'Pirata One',Georgia,serif;margin:0}h3{font-size:16px;margin:20px 0 4px}p{margin:8px 0}.received,.footnote{font-size:14px}.value{white-space:pre-wrap;overflow-wrap:anywhere}:focus-visible{outline:3px solid #c99c56;outline-offset:3px}
+
+article button{margin:8px 0 0;padding:9px 15px;border-radius:4px}
+article{overflow-wrap:anywhere}
+#editor{width:min(620px,94vw);max-height:90svh;padding:0 24px;background:#fff5e6;color:#3b2020;border:1px solid #b68e64;border-radius:7px;scroll-padding-bottom:95px}
+#editor::backdrop{background:#13070ac9}
+#editor header{padding:14px 0 5px}
+#editor header>p:first-child{color:#734e2d}
+#editor .pair{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}
+#editor label{margin-top:10px;font-size:15px}
+#editor label[hidden]{display:none}
+#editor h3{margin:18px 0 0;border-top:1px solid #b68e64;padding-top:10px}
+#editor .footnote{display:block;color:#664935}
+#editor input,#editor textarea{display:block;border:1px solid #b68e64;border-radius:4px;width:100%;margin-top:4px;padding:9px;font:16px Georgia;background:#fffdf8;color:#3b2020;resize:vertical}
+#editor footer{position:sticky;bottom:0;padding:12px 0;background:#fff5e6;border-top:1px solid #c7a57e;margin-top:18px;text-align:right}
+#editor button{padding:10px 13px;border-radius:4px}
+#editor #cancel{background:transparent;color:#51060f}
+#editor [role=alert]{text-align:left;color:#821123;font-size:15px}
+#editor [role=alert]:empty{display:none}
+#editor button:disabled{opacity:.5}
+@media(max-width:540px){#editor .pair{display:block}#editor{padding:0 14px}}
