@@ -99,12 +99,17 @@ body:not(.opened):not(.dropping) .stage { height:calc(var(--offset) + var(--heig
   background:url(art/Left-tracery.png) left 5px top 5px / 22% auto no-repeat,
              url(art/Right-tracery.png) right 5px top 5px / 22% auto no-repeat;
 }
-.save { margin:6px auto 15px; font:italic 29px var(--serif) }
+.save {
+  margin:6px auto 22px;
+  font:italic clamp(28px,9vw,44px)/1.1 var(--serif);
+  color:var(--wine);
+  -webkit-text-stroke:.018em;
+}
 #names { margin:0; font:400 clamp(44px,12vw,64px)/1.08 'Pirata One',Georgia,serif; color:var(--wine); outline:none }
 #names span { display:block; font:italic .64em/1.1 var(--serif); margin:3px 0 }
 .offering {
   display:flex; align-items:center; justify-content:space-between;
-  width:76%; max-width:270px; margin:24px auto 20px;
+  width:76%; max-width:270px; margin:17px auto 20px;
 }
 .offering img { display:block; width:47%; height:auto; mix-blend-mode:multiply; filter:saturate(.6) brightness(1.025) }
 .offering img:first-child { width:50% }
@@ -113,7 +118,7 @@ body:not(.opened):not(.dropping) .stage { height:calc(var(--offset) + var(--heig
 .letter-details { font:18px/1.35 var(--serif) }
 .letter-details>#welcome { margin:20px auto 14px; text-wrap:balance }
 .signature { font-size:21px; font-style:italic; margin:12px auto }
-#invitation { margin:16px auto 12px }
+#invitation { margin:16px auto 12px; font-weight:500; color:var(--wine); text-wrap:balance }
 #calendar,summary {
   display:inline-block; padding:10px 22px; min-height:44px; font:500 18px/1.25 var(--serif);
   color:var(--wine); border:1px solid #805736; border-radius:3px; text-decoration:none;
@@ -130,7 +135,6 @@ summary:hover { background:#701425 }
   .letter-card { width:96%; padding:9px }
   .card-inner { padding:38px 16px 20px }
   summary { padding-inline:12px }
-  .save { font-size:23px }
   .date { font-size:25px }
   .venue { font-size:21px }
   .form-intro h3 { font-size:30px }
