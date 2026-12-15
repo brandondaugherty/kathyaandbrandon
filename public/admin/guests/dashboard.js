@@ -85,39 +85,100 @@ form.onsubmit=async e=>{
   form.removeAttribute('aria-busy')
  }
 }
+const sides=document.getElementById('sides')
+const views=document.querySelectorAll('#stats button')
+const sideLabels={Bride:'Kathya · Bride',Groom:'Brandon · Groom',Both:'Both',Unassigned:'Unassigned'}
+let side=''
+for(const [value,label] of [['','All sides'],...Object.entries(sideLabels)]){
+ const button=add(sides,'button',label)
+ button.value=value
+ button.setAttribute('aria-pressed',String(value===side))
+ button.onclick=()=>{
+  side=value
+  filterResponses()
+ }
+}
+for(const button of views)button.onclick=()=>{
+ filter.value=button.dataset.view
+ filterResponses()
+}
 function render(){
- container.replaceChildren();const query=search.value.trim().toLocaleLowerCase();
+ container.replaceChildren()
+ const query=search.value.trim().toLocaleLowerCase()
  const selected=location.hash.slice(1)
+ const direct=selected.startsWith('invite:')
+ if(direct){side='';search.value=''}
+ const group=side?rows.filter(r=>(r.side||'Unassigned')===side):rows
+ const archivedCount=group.filter(archived).length
  let filtered
- if(selected.startsWith('invite:')){
+ if(direct){
   filtered=rows.filter(r=>r.id===selected)
   if(filtered.length)filter.value=archived(filtered[0])?'archived':'current'
   status.textContent=filtered.length?'Showing the selected invitation. ':'No response found. '
-  const all=add(status,'a','View all '+filter.value+' responses')
-  all.href='#'
+  add(status,'a','View all '+filter.value+' responses').href='#'
  }else{
-  const group=rows.filter(r=>archived(r)===(filter.value==='archived'))
-  filtered=group.filter(r=>Object.values(r).some(v=>String(v).toLocaleLowerCase().includes(query)))
-  const count=group.length
-  const total=`${count} ${filter.value} response${count===1?'':'s'}`
-  status.textContent=count?(query?`Showing ${filtered.length} of ${total}`:total):`No ${filter.value} responses.`
+  const matches=group.filter(r=>archived(r)===(filter.value==='archived'))
+  filtered=matches.filter(r=>Object.values(r).some(v=>String(v).toLocaleLowerCase().includes(query)))
+  const count=matches.length
+  const total=count+' '+filter.value+' response'+(count===1?'':'s')
+  status.textContent=count?(query?'Showing '+filtered.length+' of '+total:total):'No '+filter.value+' responses.'
  }
- for(const row of filtered){
-  const card=add(container,'article','')
-  if(row.response_archived_at)add(card,'p','Response archived '+new Date(row.response_archived_at).toLocaleString(),'received')
-  if(row.archived_at){
-   const hint=add(card,'p','Archived invitation. Restore the household first in ','received')
-   add(hint,'a','Manage invitations').href='/admin/invitations/'
+ for(const button of sides.children)button.setAttribute('aria-pressed',String(button.value===side))
+ for(const button of views){
+  button.setAttribute('aria-pressed',String(button.dataset.view===filter.value))
+  button.querySelector('strong').textContent=button.dataset.view==='archived'?archivedCount:group.length-archivedCount
+ }
+ if(!filtered.length){
+  const empty=container.insertRow().insertCell()
+  empty.colSpan=7
+  empty.textContent=direct?'No response found.':query||side?'No matching responses.':filter.value==='archived'?'No archived responses.':'No current responses.'
+ }
+ for(const row of filtered)renderRow(row)
+}
+const timestamp=value=>new Date(value).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})
+function renderRow(row){
+ const tr=container.insertRow()
+ function cell(label,value){
+  const td=tr.insertCell()
+  if(label)td.dataset.label=label
+  if(value!==undefined){
+   td.className=value?'value':'empty'
+   td.textContent=value||'—'
   }
-  if(row.household_name)add(card,'p',row.household_name,'value')
-  add(card,'h2',row.fullName);add(card,'p',row.email)
-  if(row.side)add(card,'p','Side · '+row.side,'received')
-  add(card,'p','Received '+new Date(row.created_at).toLocaleString(), 'received');
-  if(row.edited_at)add(card,'p','Edited by an organizer '+new Date(row.edited_at).toLocaleString(),'received')
-  if(!archived(row))add(card,'button','Edit response').onclick=()=>openEditor(row)
-  if(!row.archived_at)add(card,'button',row.response_archived_at?'Restore response':'Archive response').onclick=()=>openArchive(row)
-  const fields=[['Household members',row.members],['Mailing address',[row.street,row.apartment,[row.city,row.region,row.postal].filter(Boolean).join(', '),row.country].filter(Boolean).join('\n')],['Dietary needs / allergies',row.diet],['Other notes',row.other]];
-  for(const [label,value] of fields){add(card,'h3',label);add(card,'p',value||'None provided','value');}
+  return td
+ }
+ const household=cell()
+ const name=row.household_name||row.fullName
+ if(archived(row))add(household,'b',name)
+ else add(household,'button',name).onclick=()=>openEditor(row)
+ add(household,'small',sideLabels[row.side]||'Unassigned')
+ const contact=cell('Contact')
+ if(row.household_name)contact.append(row.fullName)
+ add(contact,'small',row.email)
+ cell('Other members',row.members||'')
+ const city=[row.city,row.region,row.postal].filter(Boolean).join(', ')
+ cell('Mailing address',[row.street,row.apartment,city,row.country].filter(Boolean).join('\n'))
+ const notes=cell('Dietary needs & notes')
+ for(const [label,value] of [['Dietary needs',row.diet],['Notes',row.other]]){
+  if(!value)continue
+  const note=add(notes,'div','','value note')
+  add(note,'b',label+' · ')
+  note.append(value)
+ }
+ if(!notes.childElementCount){notes.className='empty';notes.textContent='—'}
+ const state=cell()
+ const badge=archived(row)?'Archived':'Submitted'
+ add(state,'span',badge,badge)
+ add(state,'small','Received '+timestamp(row.created_at))
+ if(row.edited_at)add(state,'small','Edited '+timestamp(row.edited_at))
+ if(row.response_archived_at)add(state,'small','Archived '+timestamp(row.response_archived_at))
+ const actions=cell()
+ if(row.archived_at){
+  actions.append('Archived invitation. Restore the household in ')
+  add(actions,'a','Manage invitations').href='/admin/invitations/'
+ }else{
+  if(!archived(row))add(actions,'button','Edit response').onclick=()=>openEditor(row)
+  add(actions,'button',row.response_archived_at?'Restore response':'Archive response').onclick=()=>openArchive(row)
  }
 }
 async function load(message=''){
@@ -131,7 +192,12 @@ async function load(message=''){
   rows=data.households
   render()
   if(message)status.prepend(message)
- }catch{container.replaceChildren();rows=[];status.textContent='Responses could not be loaded. Refresh the page to sign in again, or try again in a moment.'}
+ }catch{
+  container.replaceChildren()
+  rows=[]
+  for(const button of views)button.querySelector('strong').textContent='–'
+  status.textContent='Responses could not be loaded. Refresh the page to sign in again, or try again in a moment.'
+ }
  finally{refresh.disabled=false}
 }
 window.addEventListener('hashchange',render);

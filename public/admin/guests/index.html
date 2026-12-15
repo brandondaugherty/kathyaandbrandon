@@ -1,14 +1,41 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Guest households · K & B</title><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/admin/guests/style.css"><script src="/admin/guests/dashboard.js" defer></script></head><body><main><header><p>KATHYA & BRANDON · PRIVATE DASHBOARD</p><h1>Our guest households</h1><p>Mailing addresses, dietary needs, and notes for our celebration.</p><a href="/cdn-cgi/access/logout">Sign out</a></header><nav><a class="button" href="/admin/invitations/">Manage invitations</a><a class="button" href="/admin/api/export">Download current CSV</a><button id="refresh">Refresh responses</button></nav>
-<div class="filters">
-<label for="search">Find a household<input id="search" type="search" placeholder="Search names, email, address, or notes"></label>
-<label for="filter">Show responses<select id="filter"><option value="current">Current</option><option value="archived">Archived</option></select></label>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Responses · Kathya &amp; Brandon</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/admin/guests/style.css">
+<link rel="stylesheet" href="/admin/invitations/dashboard.css">
+<link rel="stylesheet" href="/admin/guests/responses.css">
+<script src="/admin/guests/dashboard.js" defer></script></head>
+<body><main>
+<header><p>KATHYA &amp; BRANDON &nbsp; / &nbsp; OCT 24, 2027</p>
+<h1>Responses</h1><a href="/admin/invitations/">Manage invitations →</a></header>
+<aside>Each household can share its contact details once. RSVPs will come later.</aside>
+<details class="guide"><summary>How does archiving work?</summary>
+<p><b>Archive response</b> removes a submission from Current and the CSV. The invitation link stays the same and the form stays closed.</p>
+<p><b>Restore response</b> brings it back. If the invitation is archived too, restore the household in Manage invitations first.</p></details>
+<div id="sides" role="group" aria-label="Filter by wedding side"></div>
+<div id="stats" role="group" aria-label="Filter by response status">
+<button data-view="current" aria-pressed="true"><strong>–</strong>Current</button>
+<button data-view="archived" aria-pressed="false"><strong>–</strong>Archived</button>
 </div>
-<p id="status" role="status">Loading responses…</p><div id="households"></div><p class="footnote">One submission per household. These are contact details, not RSVPs. Keep downloaded files private.</p></main>
+<p id="status" role="status">Loading responses…</p>
+<nav aria-label="Response tools">
+<input id="search" type="search" placeholder="Find a household" aria-label="Search names, email, address, or notes">
+<select id="filter" aria-label="Show responses"><option value="current">Current responses</option><option value="archived">Archived responses</option></select>
+<button id="refresh">Refresh</button><a class="button primary" href="/admin/api/export">Export current CSV</a>
+</nav>
+<div id="sheet"><table aria-label="Household responses">
+<thead><tr><th>Household</th><th>Contact</th><th>Other members</th><th>Mailing address</th><th>Dietary needs &amp; notes</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody id="households"></tbody></table></div>
+<footer>Export includes all current responses across both sides. Keep downloaded files private. <a href="/cdn-cgi/access/logout">Sign out</a></footer>
+</main>
 <dialog id="archive" aria-labelledby="archive-title" aria-describedby="archive-description">
 <header><p>ORGANIZER ONLY</p><h2 id="archive-title"></h2></header>
 <p id="archive-description"></p>
 <footer><p role="alert"></p><button id="archive-cancel" autofocus>Cancel</button>
-<button id="archive-confirm"></button></footer>
+<button id="archive-confirm" class="primary"></button></footer>
 </dialog>
 <dialog id="editor" aria-labelledby="edit-title">
 <form autocomplete="off">
@@ -35,5 +62,5 @@
 <label>Dietary needs or allergies<textarea name="diet" rows="2" maxlength="1500"></textarea></label>
 <label>Other notes<textarea name="other" rows="2" maxlength="1500"></textarea></label>
 <footer><p role="alert"></p><button type="button" id="cancel">Cancel</button>
-<button type="submit">Save changes</button></footer>
+<button type="submit" class="primary">Save changes</button></footer>
 </form></dialog></body></html>
