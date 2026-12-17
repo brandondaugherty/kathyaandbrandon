@@ -15,6 +15,8 @@ test('verifies real JWT signature, audience, email and expiration',async()=>{
  async function token(change={}){const head=Buffer.from(JSON.stringify({alg:'RS256',kid:'test-key'})).toString('base64url');const payload=Buffer.from(JSON.stringify({iss:env.ACCESS_ISSUER,aud:[env.ACCESS_AUD],iat:Math.floor(Date.now()/1000),exp:Math.floor(Date.now()/1000)+300,email:'signaturre@gmail.com',...change})).toString('base64url');const sig=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',keys.privateKey,new TextEncoder().encode(head+'.'+payload));return head+'.'+payload+'.'+Buffer.from(sig).toString('base64url');}
  const request=t=>new Request('https://wedding.example/admin/api/guests',{headers:{'Cf-Access-Jwt-Assertion':t}});
  assert.equal(await authorize(request(await token()),env,fetcher),true);
+ assert.equal(await authorize(request(await token({email:'SIGNATURRE@GMAIL.COM'})),env,fetcher),true);
+ for(const email of [undefined,null,'','signaturre+guest@gmail.com','signaturre@gmail.com.example'])assert.equal(await authorize(request(await token({email})),env,fetcher),false);
  for(const c of [{exp:1},{aud:['other']},{email:'stranger@example.com'},{iss:'https://evil.example'},{nbf:Date.now()}])assert.equal(await authorize(request(await token(c)),env,fetcher),false);
  const t=await token();const parts=t.split('.');parts[2]=(parts[2][0]==='A'?'B':'A')+parts[2].slice(1);assert.equal(await authorize(request(parts.join('.')),env,fetcher),false);
 });

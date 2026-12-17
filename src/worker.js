@@ -4,6 +4,12 @@ const required = ['fullName','email','country','street','city'];
 const headers = {'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 const json = (data,status=200)=>Response.json(data,{status,headers});
 let keyCache;
+// SHA-256 of each organizer's lowercase email, base64 encoded. These are
+// identifiers only. Access must still sign the identity for this application.
+const organizerEmails = new Set([
+  'Ei2fiS6DyNv9TTUVQmLjjjXGJ7Bk24BOlFDDJiSlix4=',
+  'jiNzPu8U2FAjjAOCnqGPpucb4hLZtQW9CSyVTk5XtkI='
+]);
 const decode = value => Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 export async function authorize(request,env,fetcher=fetch) {
   try {
@@ -15,7 +21,9 @@ export async function authorize(request,env,fetcher=fetch) {
     const head=JSON.parse(new TextDecoder().decode(decode(parts[0])));
     const claims=JSON.parse(new TextDecoder().decode(decode(parts[1])));
     const now=Math.floor(Date.now()/1000);
-    if(head.alg!=='RS256'||!head.kid||claims.iss!==issuer||!Array.isArray(claims.aud)||!claims.aud.includes(env.ACCESS_AUD)||typeof claims.exp!=='number'||claims.exp<=now||typeof claims.iat!=='number'||claims.iat>now+30||(claims.nbf!==undefined&&(typeof claims.nbf!=='number'||claims.nbf>now+30))||claims.email?.toLowerCase()!=='signaturre@gmail.com')return false;
+    if(head.alg!=='RS256'||!head.kid||claims.iss!==issuer||!Array.isArray(claims.aud)||!claims.aud.includes(env.ACCESS_AUD)||typeof claims.exp!=='number'||claims.exp<=now||typeof claims.iat!=='number'||claims.iat>now+30||(claims.nbf!==undefined&&(typeof claims.nbf!=='number'||claims.nbf>now+30))||typeof claims.email!=='string')return false;
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(claims.email.toLowerCase()));
+    if(!organizerEmails.has(btoa(String.fromCharCode(...new Uint8Array(digest)))))return false;
     if(!keyCache||keyCache.issuer!==issuer||keyCache.until<Date.now()) {
       const response=await fetcher(issuer+'/cdn-cgi/access/certs',{signal:AbortSignal.timeout(5000)});
       if(!response.ok)return false;
