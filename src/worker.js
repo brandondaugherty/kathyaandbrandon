@@ -1,4 +1,4 @@
-import {invitations,invitationPage} from "./invitations.js"
+import {invitations,invitationPage,previewRewriter} from "./invitations.js"
 const limits = {fullName:120,email:254,members:12000,country:100,street:200,apartment:120,city:100,region:100,postal:24,diet:1500,other:1500};
 const required = ['fullName','email','country','street','city'];
 const headers = {'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
@@ -166,6 +166,13 @@ async function route(request,env){
     return prior?json({saved:true}):json({error:'Check your invitation with Kathya or Brandon.'},403);
   }
   if(path.startsWith('/api/'))return json({error:'Not found'},404);
+  if((path==='/'||path==='/index.html')&&request.method==='GET'){
+    const page=await env.ASSETS.fetch(request);
+    if(page.status!==200)return page;
+    const response=previewRewriter(url.origin).transform(page);
+    response.headers.delete('etag');
+    return response;
+  }
   return env.ASSETS.fetch(request);
 }
 export default {async fetch(request,env){try{return await route(request,env);}catch{return json({error:'Unable to complete this request. Please try again.'},503);}}};

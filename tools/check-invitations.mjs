@@ -93,6 +93,17 @@ try {
     assert.ok(personal.includes(text),text)
   }
   assert.doesNotMatch(personal,/We’re getting married|personal-note|announcement\.jpg/)
+  // Check the same invitation on two domains before any client scripts run.
+  for(const site of [origin,'https://our-wedding.example']){
+    for(const [path,image] of [['/?source=test','announcement'],['/index.html','announcement'],['/i/'+b.id+'?preview=form','save-the-date']]){
+      const response=await mf.dispatchFetch(site+path)
+      assert.equal(response.status,200)
+      const html=await response.text()
+      assert.ok(html.includes(`property="og:url" content="${site}/"`),site+path)
+      assert.ok(html.includes(`property="og:image" content="${site}/assets/${image}.jpg"`),site+path)
+      assert.ok(!html.split('</head>')[0].includes(b.id))
+    }
+  }
   assert.equal((await open(b.id,'https://example.org')).status,403)
   assert.equal((await activity(b.id)).opened_at,null)
   assert.equal((await open(b.id)).status,204)

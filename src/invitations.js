@@ -117,6 +117,17 @@ async function markSent(db,{id,sent},json){
   return result.meta.changes ? json({saved:true}) : json({error:'Invitation changed. Refresh and try again.'},409)
 }
 
+const content=value=>({element(el){el.setAttribute('content',value)}})
+
+export function previewRewriter(origin,imagePath){
+  // Keep the private invitation path and query out of shared metadata.
+  return new HTMLRewriter()
+    .on('meta[property="og:url"]',content(origin+'/'))
+    .on('meta[property="og:image"]',{element(el){
+      el.setAttribute('content',new URL(imagePath??el.getAttribute('content'),origin).href)
+    }})
+}
+
 // Existing responses use bare UUIDs. A separate key space makes one response
 // per invitation atomic without changing any historical response rows.
 export async function invitationPage(request,env){
@@ -139,13 +150,11 @@ export async function invitationPage(request,env){
   if(!row)return new Response('This link is unavailable. Please contact Kathya or Brandon.\nEste enlace no está disponible. Escríbele a Kathya o a Brandon.',{status:404,headers})
   const page=await env.ASSETS.fetch(new Request(url.origin+'/'))
   if(!page.ok)throw Error('Invitation template unavailable')
-  const content=value=>({element(el){el.setAttribute('content',value)}})
   const text=value=>({element(el){el.setInnerContent(value)}})
-  const response=new HTMLRewriter()
+  const response=previewRewriter(url.origin,'/assets/save-the-date.jpg')
     .on('head title',text('Kathya & Brandon — A letter for you'))
     .on('meta[name="description"]',content('Save the date for Kathya and Brandon. October 24, 2027 at Seminario 12, Mexico City.'))
     .on('meta[property="og:title"]',content('Kathya & Brandon · Save the date'))
-    .on('meta[property="og:image"]',content('https://wedding.archiveofgreed.cc/assets/save-the-date.jpg'))
     .on('meta[property="og:image:alt"]',content('Kathya and Brandon’s sealed save-the-date for October 24, 2027 in Mexico City'))
     .on('head',{element(el){el.append('<script src="/household/form.js" defer></script>',{html:true})}})
     .on('.letter-card',{element(el){el.setAttribute('aria-label','Save the date')}})
