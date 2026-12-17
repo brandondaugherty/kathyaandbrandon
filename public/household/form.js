@@ -38,10 +38,10 @@ if(size===1){
   spanish.heading='¿A nombre de quiénes enviamos la invitación?';
   english.intro=size===2
     ? 'We’d love to put both of your names on the formal invitation. Please include the full name of your spouse or partner.'
-    : `This Save the Date is for ${size} people, including you. For the formal invitation, please list yourself, your spouse or partner, and any invited family members.`;
+    : 'We’d love to include everyone’s name on your formal invitation. Please share the full names of your household members or guests.';
   spanish.intro=size===2
     ? 'Nos encantaría poner los dos nombres en la invitación formal. Por favor, escribe tu nombre completo y el de tu pareja.'
-    : `La invitación formal será para ${size} personas, contándote a ti. Anota tu nombre, el de tu pareja y los de los demás familiares invitados.`;
+    : 'Nos encantaría incluir los nombres de todos en la invitación formal. Por favor, comparte los nombres completos de los miembros de tu hogar o de tus acompañantes.';
   const en=['Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth'];
   const es=['segunda','tercera','cuarta','quinta','sexta','séptima','octava','novena','décima'];
   for(let i=0;i<size-1;i++){
