@@ -3,19 +3,19 @@ const form=document.querySelector('#household-form'),success=document.querySelec
 const english=Object.fromEntries([...document.querySelectorAll('[data-copy]')].map(el=>[el.dataset.copy,el.textContent]));
 english.error='We couldn’t confirm your details were saved. Your entries are still here; please try sending again.';
 const spanish={
-share:'Compartir datos del hogar',
+share:'Compartir datos para la invitación',
 error:'No pudimos confirmar que se guardaron los datos. Tus respuestas siguen aquí; intenta enviarlas de nuevo.',
 draft:'Borrador de diseño · Prueba el formulario con datos de ejemplo. No se guarda ni envía nada.',
-kicker:'UNA PEQUEÑA NOTA ANTES DEL GRAN DÍA',heading:'¿A dónde enviamos su invitación?',
-intro:'Por favor, completen los datos de su hogar para que podamos enviarles la invitación por correo.',
-one:'Un formulario por hogar. Pediremos la confirmación de asistencia más cerca de la boda.',
-required:'Los campos con * son obligatorios.',household:'Su hogar',name:'Tu nombre completo *',email:'Correo electrónico *',
+kicker:'UNA PEQUEÑA NOTA ANTES DEL GRAN DÍA',heading:'¿A nombre de quién enviamos la invitación?',
+intro:'Nos encantaría personalizar tu invitación formal. Por favor, comparte tu nombre completo y el de las demás personas incluidas en tu invitación.',
+one:'Te pedimos que completes un solo formulario por familia o pareja. Más cerca de la fecha de la boda, les pediremos que confirmen su asistencia.',
+required:'Los campos marcados con un asterisco (*) son obligatorios.',household:'Datos de los invitados',name:'Nombre completo *',email:'Correo electrónico *',
 address:'Dirección postal',country:'País *',street:'Calle y número *',apartment:'Departamento, piso, etc. (opcional)',
 cityLabel:'Ciudad / localidad *',region:'Estado / provincia / región',postal:'Código postal',
-notes:'Alimentación y otras notas',diet:'Restricciones alimentarias o alergias (opcional)',
-dietHint:'Incluye el nombre de cada persona y sus necesidades alimentarias. Podrán actualizarlas al confirmar su asistencia.',
+notes:'Preferencias alimentarias y comentarios',diet:'Restricciones alimentarias o alergias (opcional)',
+dietHint:'Por favor, indica el nombre de cada persona y sus necesidades alimentarias. Podrán actualizar esta información al confirmar su asistencia.',
 other:'¿Hay algo más que debamos saber? (opcional)',
-previewNote:'Solo los organizadores de la boda podrán ver estos datos. Esto no es una confirmación de asistencia.',
+previewNote:'La información que nos compartas será de uso exclusivo de los organizadores de la boda. Completar este formulario no implica confirmar tu asistencia.',
 submit:'Enviar datos del hogar',
 success:'Guardamos los datos de su hogar. ¡Nos encantará celebrar con ustedes en la Ciudad de México!',
 edit:'Volver al formulario'
@@ -32,14 +32,19 @@ english.invalid='Please reopen your invitation link or contact Kathya or Brandon
 spanish.invalid='Vuelve a abrir tu enlace o escríbele a Kathya o a Brandon.';
 if(size===1){
   Object.assign(english,{share:'Share your details',household:'Your details',intro:'Please share your details so we can mail your invitation.',one:'We’ll ask for your RSVP closer to the wedding.',submit:'Send my details',dietHint:'Please tell us about your dietary needs.',success:'Your details have been saved. We can’t wait to celebrate with you in Mexico City!'});
-  Object.assign(spanish,{share:'Comparte tus datos',household:'Tus datos',heading:'¿A dónde enviamos tu invitación?',intro:'Comparte tus datos para que podamos enviarte la invitación.',one:'Te pediremos que confirmes tu asistencia más adelante.',submit:'Enviar mis datos',dietHint:'Cuéntanos si tienes alguna necesidad alimentaria.',success:'Guardamos tus datos. ¡Nos encantará celebrar contigo en la Ciudad de México!'});
+  Object.assign(spanish,{
+    household:'Datos personales',
+    intro:'Nos encantaría personalizar tu invitación formal. Por favor, comparte tu nombre completo.',
+    one:'Más cerca de la fecha de la boda, te pediremos que confirmes tu asistencia.',
+    submit:'Enviar mis datos',
+    dietHint:'Por favor, indícanos si tienes alguna necesidad alimentaria. Podrás actualizar esta información al confirmar tu asistencia.',
+    success:'Guardamos tus datos. ¡Nos encantará celebrar contigo en la Ciudad de México!'
+  });
 }else{
   english.heading='Who should we address your invitation to?';
-  spanish.heading='¿A nombre de quiénes enviamos la invitación?';
   english.intro='We’d love to include everyone’s name on your formal invitation. Please share your full name and that of anyone joining you.';
-  spanish.intro='Nos encantaría incluir los nombres de todos en tu invitación formal. Por favor, comparte tu nombre completo y el de cada persona que te acompañe.';
   const en=['Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth'];
-  const es=['segunda','tercera','cuarta','quinta','sexta','séptima','octava','novena','décima'];
+  const es=['tu acompañante','la tercera persona','la cuarta persona','la quinta persona','la sexta persona','la séptima persona','la octava persona','la novena persona','la décima persona'];
   for(let i=0;i<size-1;i++){
     const label=document.createElement('label');
     const input=document.createElement('input');
@@ -49,7 +54,7 @@ if(size===1){
     const key='person'+i;
     label.dataset.copy=key;
     english[key]=en[i]?en[i]+' person’s full name':`Person ${i+2} · Full name`;
-    spanish[key]=es[i]?'Nombre completo de la '+es[i]+' persona':`Persona ${i+2} · Nombre completo`;
+    spanish[key]=es[i]?'Nombre completo de '+es[i]:`Persona ${i+2} · Nombre completo`;
     extras.append(label,input);
   }
   extras.hidden=false;
