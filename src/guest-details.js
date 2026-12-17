@@ -19,8 +19,9 @@ export const controls = `<details class="calendar-picker">
 <p class="required-note" data-copy="required">Fields marked * are required.</p>
 <fieldset><legend data-copy="household">Your household</legend>
 <label for="full-name" data-copy="name">Your full name *</label><input id="full-name" name="fullName" autocomplete="name" required maxlength="120">
+<div id="guests" hidden></div>
 <label for="email" data-copy="email">Email address *</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
-<div id="guests" hidden><div></div><button type="button"></button></div></fieldset>
+</fieldset>
 <fieldset><legend data-copy="address">Your mailing address</legend>
 <label for="country" data-copy="country">Country *</label><input id="country" name="country" autocomplete="country-name" required maxlength="100">
 <label for="street" data-copy="street">Street address *</label><input id="street" name="street" autocomplete="address-line1" required maxlength="200">

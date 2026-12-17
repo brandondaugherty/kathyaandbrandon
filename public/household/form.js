@@ -10,7 +10,6 @@ kicker:'UNA PEQUEÑA NOTA ANTES DEL GRAN DÍA',heading:'¿A dónde enviamos su i
 intro:'Por favor, completen los datos de su hogar para que podamos enviarles la invitación por correo.',
 one:'Un formulario por hogar. Pediremos la confirmación de asistencia más cerca de la boda.',
 required:'Los campos con * son obligatorios.',household:'Su hogar',name:'Tu nombre completo *',email:'Correo electrónico *',
-members:'Otras personas del hogar (opcional)',membersHint:'Escribe los nombres de las otras personas de tu hogar.',
 address:'Dirección postal',country:'País *',street:'Calle y número *',apartment:'Departamento, piso, etc. (opcional)',
 cityLabel:'Ciudad / localidad *',region:'Estado / provincia / región',postal:'Código postal',
 notes:'Alimentación y otras notas',diet:'Restricciones alimentarias o alergias (opcional)',
@@ -26,14 +25,38 @@ if(!recipient||recipient.hidden)return;
 const details=document.querySelector('.household');
 const guestName=recipient.querySelector('em').textContent;
 recipient.classList.toggle('long-name',guestName.length>18);
-const max=Number(recipient.dataset.max)-1;
-const extras=document.querySelector('#guests div'),add=document.querySelector('#guests button');
+const size=Number(recipient.dataset.max);
+const extras=document.getElementById('guests');
 spanish.correct='¿Necesitas hacer algún cambio? Escríbele a Kathya o a Brandon.';
 english.invalid='Please reopen your invitation link or contact Kathya or Brandon for help.';
 spanish.invalid='Vuelve a abrir tu enlace o escríbele a Kathya o a Brandon.';
-if(!max){
+if(size===1){
   Object.assign(english,{share:'Share your details',household:'Your details',intro:'Please share your details so we can mail your invitation.',one:'We’ll ask for your RSVP closer to the wedding.',submit:'Send my details',dietHint:'Please tell us about your dietary needs.',success:'Your details have been saved. We can’t wait to celebrate with you in Mexico City!'});
   Object.assign(spanish,{share:'Comparte tus datos',household:'Tus datos',heading:'¿A dónde enviamos tu invitación?',intro:'Comparte tus datos para que podamos enviarte la invitación.',one:'Te pediremos que confirmes tu asistencia más adelante.',submit:'Enviar mis datos',dietHint:'Cuéntanos si tienes alguna necesidad alimentaria.',success:'Guardamos tus datos. ¡Nos encantará celebrar contigo en la Ciudad de México!'});
+}else{
+  english.heading='Who should we address your invitation to?';
+  spanish.heading='¿A nombre de quiénes enviamos la invitación?';
+  english.intro=size===2
+    ? 'We’d love to put both of your names on the formal invitation. Please include the full name of your spouse or partner.'
+    : `This Save the Date is for ${size} people, including you. For the formal invitation, please list yourself, your spouse or partner, and any invited family members.`;
+  spanish.intro=size===2
+    ? 'Nos encantaría poner los dos nombres en la invitación formal. Por favor, escribe tu nombre completo y el de tu pareja.'
+    : `La invitación formal será para ${size} personas, contándote a ti. Anota tu nombre, el de tu pareja y los de los demás familiares invitados.`;
+  const en=['Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth'];
+  const es=['segunda','tercera','cuarta','quinta','sexta','séptima','octava','novena','décima'];
+  for(let i=0;i<size-1;i++){
+    const label=document.createElement('label');
+    const input=document.createElement('input');
+    label.htmlFor=input.id='person-'+i;
+    input.maxLength=120;
+    input.autocomplete='off';
+    const key='person'+i;
+    label.dataset.copy=key;
+    english[key]=en[i]?en[i]+' person’s full name':`Person ${i+2} · Full name`;
+    spanish[key]=es[i]?'Nombre completo de la '+es[i]+' persona':`Persona ${i+2} · Nombre completo`;
+    extras.append(label,input);
+  }
+  extras.hidden=false;
 }
 function confirmSaved(){
   document.querySelector('.form-intro').hidden=true;
@@ -43,34 +66,11 @@ function confirmSaved(){
   spanish.share='Ver confirmación';
   language(document.documentElement.lang);
 }
-function addGuest(){
-  if(extras.childElementCount>=max)return;
-  const group=document.createElement('div');
-  group.innerHTML='<label></label><input maxlength="120" autocomplete="off"><button type="button"></button>';
-  group.querySelector('button').onclick=()=>{group.remove();language(document.documentElement.lang);add.focus()};
-  extras.append(group);
-  language(document.documentElement.lang);
-  if(max>1)group.querySelector('input').focus();
-}
-add.onclick=addGuest;
-document.querySelector('#guests').hidden=!max;
-if(max===1)addGuest();
 details.hidden=false;
 function language(lang){
   document.querySelectorAll('[data-copy]').forEach(el=>el.textContent=(lang==='es'?spanish:english)[el.dataset.copy]);
   const es=lang==='es';
   recipient.querySelector('small').textContent=es?'Con cariño para':'Especially for';
-  add.hidden=extras.childElementCount>=max;
-  add.textContent=es?'+ Agregar a una persona invitada':'+ Add an invited guest';
-  Array.from(extras.children).forEach((group,i)=>{
-    const input=group.querySelector('input'),label=group.querySelector('label'),remove=group.querySelector('button');
-    label.htmlFor=input.id='person-'+i;
-    input.required=max>1;
-    label.textContent=max===1?(es?'Nombre del acompañante (opcional)':'Additional guest’s full name (optional)'):
-      (es?'Persona invitada '+(i+2)+' · Nombre completo *':'Invited guest '+(i+2)+' · Full name *');
-    remove.hidden=max===1;
-    remove.textContent=es?'Quitar':'Remove';
-  });
   const name = guestName ? ', ' + guestName : '';
   document.getElementById('thanks').textContent = (lang==='es' ? '¡Gracias' : 'Thank you') + name + '!';
 }
@@ -123,8 +123,7 @@ form.addEventListener('submit',async event=>{
  error.hidden=true;submit.disabled=true;form.setAttribute('aria-busy','true');
  const data=Object.fromEntries(new FormData(form));
  data.invitation=location.pathname.split('/')[2];
- data.guests=Array.from(extras.querySelectorAll('input'),el=>el.value.trim());
- if(max===1&&!data.guests[0])data.guests=[];
+ data.guests=Array.from(extras.querySelectorAll('input'),el=>el.value.trim()).filter(Boolean);
  let reason='error';
  try{
   const response=await fetch('/api/households',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(20000)});

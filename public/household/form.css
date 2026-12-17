@@ -31,8 +31,6 @@ body:has(#recipient:not([hidden])){--offset:clamp(120px,(100svh - var(--height) 
 #recipient small{font:11px Arial;letter-spacing:3px;text-transform:uppercase;color:#edcc9b}
 #recipient em{display:block;font:italic clamp(24px,7vw,42px)/1.05 var(--serif);margin:8px auto;overflow-wrap:anywhere}
 .opening #recipient,.opened #recipient{opacity:0;pointer-events:none}
-#guests button{font-size:16px;color:#580f1d;text-decoration:underline;padding-inline:0}
-#guests input{width:100%}
 #form-success{font-size:20px;line-height:1.5}
 body:has(#recipient.long-name){--offset:clamp(162px,(100svh - var(--height) - 184px)/2,255px)}
 #recipient.long-name em{font-size:clamp(21px,5.5vw,32px)}
