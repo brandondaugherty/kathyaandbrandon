@@ -45,7 +45,8 @@ function message(r){
   const intro=r.lang==='ES'
     ? '¡Hola, '+r.display+'!\n\n¡Nos casamos! '+share
     : 'Hi '+r.display+'!\n\nWe’re getting married! Save October 24, 2027 for our wedding in Mexico City. Open your envelope and share your details so we can mail you the formal invitation.'
-  return intro+'\n\n'+link(r)+'\n\nCon amor,\nKathya & Brandon'
+  // Keep the link last so Messages can show a rich preview.
+  return intro+'\n\nCon amor,\nKathya & Brandon\n\n'+link(r)
 }
 async function copy(r,withMessage=false){
   const text=withMessage?message(r):link(r)
